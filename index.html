@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://cdnjs.cloudflare.com; connect-src 'self' https://iambxkpdghpzeeqgwpia.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1113">
 <title>Coupure Gabon</title>
@@ -171,6 +173,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
   <label>Commune</label><select id="selCom" onchange="fillQ()"></select>
   <label>Quartier</label><select id="selQ" onchange="toggleOther()"></select>
   <div id="otherW" style="display:none"><label>Nom du quartier</label><input type="text" id="other" maxlength="40" placeholder="Ex. Bas de Gué-Gué"></div>
+  <button class="btn" id="locBtn" style="margin-top:14px" onclick="locate()">Me localiser automatiquement</button><div id="locMsg" class="note" style="margin-top:8px"></div>
   <button class="cta" style="margin-top:20px" onclick="savePlace()"><b style="font-size:26px">Valider</b></button>
 </div></div>
 
@@ -210,8 +213,8 @@ function renderMap(){
     L.geoJSON(DEPTS,{style:f=>({color:f.properties.n==='Libreville'?'#ffd100':'#6b6f76',weight:f.properties.n==='Libreville'?2:1,fillColor:f.properties.n==='Libreville'?'#ffd100':'#6b6f76',fillOpacity:.07,dashArray:f.properties.n==='Libreville'?null:'4 4'}),onEachFeature:(f,l)=>l.bindTooltip(({'Libreville':'Libreville et Akanda','Komo-Mondah':'Owendo et Ntoum'})[f.properties.n]||f.properties.n,{sticky:true})}).addTo(LM); }
   setTimeout(()=>LM.invalidateSize(),50);
   LL.clearLayers();
-  Object.entries(ZONES).forEach(([c,qs])=>qs.forEach(q=>{ if(live[c+'|'+q]) return; L.circleMarker(xyOf(c,q),{radius:5,color:'#3d7a52',fillColor:'#3d7a52',fillOpacity:.9,weight:1}).bindTooltip(q+' ('+c+')').addTo(LL); }));
-  arr.forEach(x=>{ const p=xyOf(x.c,x.q); L.circleMarker(p,{radius:22,color:'#e5483b',fillColor:'#e5483b',fillOpacity:.22,weight:1}).addTo(LL); L.circleMarker(p,{radius:9,color:'#fff',fillColor:'#e5483b',fillOpacity:1,weight:2}).bindTooltip('<b>'+x.q+'</b><br>'+x.d.size+' pers. · depuis '+fmtDur(Date.now()-new Date(x.s)),{permanent:x.d.size>=1,direction:'top',offset:[0,-8]}).addTo(LL); });
+  Object.entries(ZONES).forEach(([c,qs])=>qs.forEach(q=>{ if(live[c+'|'+q]) return; L.circleMarker(xyOf(c,q),{radius:5,color:'#3d7a52',fillColor:'#3d7a52',fillOpacity:.9,weight:1}).bindTooltip(esc(q)+' ('+esc(c)+')').addTo(LL); }));
+  arr.forEach(x=>{ const p=xyOf(x.c,x.q); L.circleMarker(p,{radius:22,color:'#e5483b',fillColor:'#e5483b',fillOpacity:.22,weight:1}).addTo(LL); L.circleMarker(p,{radius:9,color:'#fff',fillColor:'#e5483b',fillOpacity:1,weight:2}).bindTooltip('<b>'+esc(x.q)+'</b><br>'+x.d.size+' pers. · depuis '+fmtDur(Date.now()-new Date(x.s)),{permanent:x.d.size>=1,direction:'top',offset:[0,-8]}).addTo(LL); });
   const pts=arr.map(x=>xyOf(x.c,x.q)); if(pts.length&&!LM._fit){ LM.fitBounds(pts,{padding:[40,40],maxZoom:13}); LM._fit=1; }
 }
 const CAUSES = {inconnue:"Je ne sais pas",programmee:"Programmée",delestage:"Délestage",panne:"Panne réseau"};
@@ -377,7 +380,7 @@ function segs(){
   $('segCom').innerHTML=['Toutes',...Object.keys(ZONES)].map(c=>`<button class="${comF===c?'on':''}" onclick="comF='${c}';segs();renderStats()">${c}</button>`).join('');
 }
 function exportCsv(list,name){
-  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const q=v=>{let t=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'};
   const body=list.map(r=>[r.commune,r.quartier,r.started_at,r.ended_at||'',r.cause||'',r.comment||''].map(q).join(',')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeffcommune,quartier,debut,fin,cause,commentaire\n'+body],{type:'text/csv;charset=utf-8'})); a.download=name+'.csv'; a.click();
 }
@@ -390,6 +393,19 @@ function openPlace(){
   $('sPlace').classList.add('show');
 }
 function fillQ(){ $('selQ').innerHTML=ZONES[$('selCom').value].map(q=>`<option>${q}</option>`).join('')+'<option value="__o">Autre quartier</option>'; toggleOther(); }
+function hav(a,b){const r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 6371*2*Math.asin(Math.sqrt(x))}
+function locate(){
+  const m=$('locMsg'),b=$('locBtn');
+  if(!navigator.geolocation){m.textContent="La localisation n'est pas disponible sur cet appareil.";return}
+  m.textContent='Recherche de ta position...';b.disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{
+    b.disabled=false;const me=[p.coords.latitude,p.coords.longitude];let best=null;
+    Object.entries(ZONES).forEach(([c,qs])=>qs.forEach(q=>{if(!XY[q])return;const d=hav(me,XY[q]);if(!best||d<best.d)best={c,q,d}}));
+    if(!best||best.d>8){m.textContent="Tu sembles hors de la zone couverte (Libreville, Akanda, Owendo, Ntoum). Choisis ton quartier dans la liste.";return}
+    $('selCom').value=best.c;fillQ();$('selQ').value=best.q;toggleOther();
+    m.textContent='Tu es probablement à '+best.q+' ('+best.c.toUpperCase()+'). Vérifie, puis valide. Ta position reste sur ton téléphone.';
+  },e=>{b.disabled=false;m.textContent=e.code===1?"Localisation refusée. Autorise-la dans les réglages du navigateur, ou choisis ton quartier à la main.":"Position introuvable. Choisis ton quartier à la main."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
 function toggleOther(){ $('otherW').style.display=$('selQ').value==='__o'?'block':'none'; }
 function savePlace(){
   let q=$('selQ').value; if(q==='__o'){ q=$('other').value.trim(); if(q.length<2) return flash('Écris le nom du quartier','info'); }
