@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Coupure Gabon</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1220;--card:#131c30;--card2:#1a2540;--line:#243253;--txt:#eef2fb;--mut:#8d9bbd;--amb:#ffb81c;--amb2:#ff8a00;--ok:#2ecc8f;--bad:#ff5d5d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding-bottom:84px;background:radial-gradient(900px 500px at 50% -10%,#1b2a55 0%,transparent 60%),var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px}
+.logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--amb),var(--amb2));display:grid;place-items:center;font-style:normal;color:#1a1200;box-shadow:0 6px 18px #ff8a0044}
+.badge{font-size:11px;padding:4px 9px;border-radius:99px;background:#2a1f05;color:var(--amb);border:1px solid #5a430d}
+.badge.on{background:#08261b;color:var(--ok);border-color:#14543d}
+main{max-width:560px;margin:0 auto;padding:8px 16px}
+section{display:none;animation:in .25s ease}section.act{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:14px;font-size:14px;cursor:pointer}
+.hero{text-align:center;padding:26px 0 8px}
+.state{font-size:14px;color:var(--mut);margin-bottom:18px;min-height:20px}
+.state b{color:var(--txt)}
+.big{width:236px;height:236px;border-radius:50%;border:0;cursor:pointer;color:#1a1200;font-size:19px;font-weight:800;line-height:1.25;background:radial-gradient(circle at 35% 28%,#ffd66b,var(--amb) 45%,var(--amb2));box-shadow:0 0 0 10px #ffb81c14,0 0 0 22px #ffb81c0a,0 18px 50px #ff8a0055;transition:transform .12s;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 24px}
+.big:active{transform:scale(.96)}
+.big .ic{font-size:46px;line-height:1}
+.big.back{color:#02170f;background:radial-gradient(circle at 35% 28%,#8ff0c4,var(--ok) 50%,#13a56b);box-shadow:0 0 0 10px #2ecc8f14,0 0 0 22px #2ecc8f0a,0 18px 50px #13a56b55;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #2ecc8f18,0 0 0 30px #2ecc8f08,0 18px 50px #13a56b55}}
+.timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:800}
+.row{display:flex;gap:10px;margin:22px 0 0}
+.row>*{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:13px 14px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;text-align:center}
+.btn.pri{background:linear-gradient(135deg,var(--amb),var(--amb2));color:#1a1200;border:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.kpi b{display:block;font-size:26px;color:var(--amb)}
+.kpi span{font-size:11px;color:var(--mut)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:12px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 4px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--txt)}
+.bar{margin:11px 0}
+.bar .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.bar .t span{color:var(--mut)}
+.bar .b{height:9px;background:#0e1730;border-radius:9px;overflow:hidden}
+.bar .b i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--amb),var(--amb2))}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-weight:600;text-align:left;padding:6px 4px}
+td{padding:9px 4px;border-top:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--bad)}.down{color:var(--ok)}.mut{color:var(--mut)}
+.tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--mut)}
+.tog input{accent-color:var(--amb);width:18px;height:18px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.item:first-child{border-top:0}
+.item small{display:block;color:var(--mut);margin-top:3px}
+.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:#08261b;color:var(--ok);height:fit-content}
+.pill.w{background:#2a1f05;color:var(--amb)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d1527ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;cursor:pointer;font-weight:600}
+nav button span{font-size:21px}
+nav button.on{color:var(--amb)}
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.show{display:flex}
+.sheet>div{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sheet p{margin:0 0 14px;color:var(--mut);font-size:13px}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;background:#0e1730;color:var(--txt);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:14px;display:none;z-index:20}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:18px 6px}
+.note{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.5}
+.causes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 0}.causes button{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 13px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}.causes button.on{background:var(--card2);color:var(--amb);border-color:#5a430d}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>⚡</i>Coupure Gabon</div>
+  <span class="badge" id="mode"></span>
+</header>
+
+<main>
+  <section id="home" class="act">
+    <div class="hero">
+      <div style="margin-bottom:16px"><span class="chip" id="place" onclick="openPlace()"></span></div>
+      <div class="state" id="state"></div>
+      <button class="big" id="big" onclick="bigTap()"></button>
+      <div class="causes" id="causes"></div>
+    </div>
+    <div class="card" id="around"></div>
+    <div class="row">
+      <button class="btn" onclick="openPast()">🕓 Ajouter une coupure passée</button>
+    </div>
+  </section>
+
+  <section id="stats">
+    <div class="seg" id="segPer"></div>
+    <div class="seg" id="segCom"></div>
+    <label class="tog"><input type="checkbox" id="onlyOk" onchange="renderStats()"> Afficher seulement les coupures confirmées par au moins 3 personnes</label>
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h3>Par quartier</h3><div id="bars"></div></div>
+    <div class="card"><h3>Causes</h3><div id="causesBars"></div></div>
+    <div class="card"><h3>Données manquantes</h3><div id="gaps"></div></div>
+    <div class="card"><h3>Comparaison avec l'an dernier</h3><div id="cmp"></div></div>
+    <div class="row"><button class="btn" onclick="exportCsv()">⬇ Exporter les données (CSV)</button></div>
+    <p class="note">Une coupure est « confirmée » quand au moins 3 appareils différents la signalent dans le même quartier sur la même période. Les données sont ouvertes : chacun peut les vérifier.</p>
+  </section>
+
+  <section id="mine">
+    <div class="kpis" id="mkpis"></div>
+    <div class="card"><h3>Mes déclarations</h3><div id="mlist"></div></div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-t="home"><span>⚡</span>Signaler</button>
+  <button data-t="stats"><span>📊</span>Chiffres</button>
+  <button data-t="mine"><span>🗒️</span>Mes coupures</button>
+</nav>
+
+<div class="sheet" id="sPlace"><div>
+  <h2>Où es-tu ?</h2><p>Une seule fois suffit. Tu pourras changer plus tard.</p>
+  <label>Commune</label><select id="selCom" onchange="fillQ()"></select>
+  <label>Quartier</label><select id="selQ" onchange="toggleOther()"></select>
+  <div id="otherW" style="display:none"><label>Nom du quartier</label><input type="text" id="other" maxlength="40" placeholder="Ex. Bas de Gué-Gué"></div>
+  <div class="row"><button class="btn pri" onclick="savePlace()">Valider</button></div>
+</div></div>
+
+<div class="sheet" id="sPast"><div>
+  <h2>Coupure passée</h2><p>Pour une coupure que tu n'as pas pu signaler à temps.</p>
+  <label>Début</label><input type="datetime-local" id="pS">
+  <label>Fin</label><input type="datetime-local" id="pE">
+  <label>Cause (si tu la connais)</label><select id="pC"></select>
+  <div class="row"><button class="btn" onclick="closeSheets()">Annuler</button><button class="btn pri" onclick="savePast()">Enregistrer</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== CONFIGURATION ======
+   Laisser vide = mode démo (données locales d'exemple).
+   Pour le mode réel, renseigner l'URL et la clé "anon" de Supabase. */
+const CONFIG = { SUPABASE_URL: "https://iambxkpdghpzeeqgwpia.supabase.co", SUPABASE_KEY: "sb_publishable_hrEjmF4-uoBDieKgN7-5Yw_UEetV-ld", VALID_MIN: 3 };
+
+const ZONES = {
+  "Libreville": ["Louis","Glass","Nombakélé","Akébé","Batterie IV","Lalala","Mont-Bouët","Montagne Sainte","Plaine Orety","Charbonnages","Sablière","Nzeng-Ayong","Awendjé","Plein Ciel","Belle-Vue","Sotéga","PK5","PK8","Alibandeng","Atong-Abè"],
+  "Akanda": ["Angondjé","Cap Estérias","Okala","Sablière Akanda","Bikélé"],
+  "Owendo": ["Owendo centre","Alénakiri","Akournam","Barracuda","Nzoumboulou"]
+};
+const CAUSES = {inconnue:"Je ne sais pas",programmee:"Programmée",delestage:"Délestage",panne:"Panne réseau"};
+const MONTHS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const $ = id => document.getElementById(id);
+const LS = { get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
+const REAL = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c=='x'?r:(r&3|8)).toString(16)}));
+let DID = LS.get('did',null); if(!DID){DID=uuid();LS.set('did',DID)}
+let place = LS.get('place',null), current = LS.get('current',null), mine = LS.get('mine',[]), queue = LS.get('queue',[]);
+let rows = [], per = 30, comF = "Toutes";
+
+/* ---------- données ---------- */
+const H = () => { const h={apikey:CONFIG.SUPABASE_KEY,'Content-Type':'application/json'}; if(!CONFIG.SUPABASE_KEY.startsWith('sb_')) h.Authorization='Bearer '+CONFIG.SUPABASE_KEY; return h; };
+async function apiInsert(r){
+  if(!REAL){ const d=LS.get('demo',[]); d.push({id:r.id,commune:r.commune,quartier:r.quartier,started_at:r.started_at,ended_at:r.ended_at,cause:r.cause||'inconnue',device_hash:'me'}); LS.set('demo',d); return; }
+  const res = await fetch(CONFIG.SUPABASE_URL+'/rest/v1/outages',{method:'POST',headers:{...H(),Prefer:'return=minimal'},body:JSON.stringify({...r,device_id:DID})});
+  if(!res.ok) throw new Error('insert');
+}
+async function apiEnd(id,end,cause){
+  if(!REAL){ const d=LS.get('demo',[]); const x=d.find(o=>o.id===id); if(x){x.ended_at=end;x.cause=cause||'inconnue'} LS.set('demo',d); return; }
+  const res = await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/end_outage',{method:'POST',headers:H(),body:JSON.stringify({p_id:id,p_device:DID,p_end:end,p_cause:cause||'inconnue'})});
+  if(!res.ok) throw new Error('end');
+}
+async function apiLoad(){
+  if(!REAL){ seedDemo(); return LS.get('demo',[]); }
+  const since = new Date(Date.now()-400*864e5).toISOString();
+  const res = await fetch(CONFIG.SUPABASE_URL+'/rest/v1/outages_public?select=*&started_at=gte.'+since+'&order=started_at.desc&limit=10000',{headers:H()});
+  if(!res.ok) throw new Error('load');
+  return res.json();
+}
+function seedDemo(){
+  if(LS.get('demo',null)) return;
+  const out=[], now=Date.now();
+  Object.entries(ZONES).forEach(([c,qs])=>qs.slice(0,8).forEach((q,qi)=>{
+    const n = 10 + Math.floor(Math.random()*26) + (c==="Libreville"?8:0);
+    for(let i=0;i<n;i++){
+      const cz=['inconnue','programmee','delestage','panne'][Math.floor(Math.random()*4)]; const s = now - Math.random()*60*864e5, dur=(20+Math.random()*240)*6e4, k=1+Math.floor(Math.random()*6);
+      for(let j=0;j<k;j++){ const o=(Math.random()*8-4)*6e4;
+        out.push({id:uuid(),commune:c,quartier:q,started_at:new Date(s+o).toISOString(),ended_at:new Date(s+o+dur).toISOString(),cause:cz,device_hash:'d'+qi+'_'+j+'_'+Math.floor(Math.random()*4)});}
+    }
+  }));
+  LS.set('demo',out);
+}
+async function sync(){
+  if(!queue.length) return;
+  const rest=[];
+  for(const q of queue){ try{ q.t==='ins'?await apiInsert(q.r):await apiEnd(q.id,q.end,q.cause);}catch(e){rest.push(q)} }
+  queue=rest; LS.set('queue',queue);
+}
+async function refresh(){
+  try{ await sync(); rows = await apiLoad(); }catch(e){ toast('Hors ligne : données en mémoire'); }
+  renderAll();
+}
+
+/* ---------- logique ---------- */
+function clusters(list){
+  const by={}; list.forEach(r=>{(by[r.commune+'|'+r.quartier]=by[r.commune+'|'+r.quartier]||[]).push(r)});
+  const out=[];
+  Object.values(by).forEach(arr=>{
+    const a=arr.map(r=>({...r,s:+new Date(r.started_at),e:r.ended_at?+new Date(r.ended_at):Date.now()})).sort((x,y)=>x.s-y.s);
+    let cur=null;
+    for(const r of a){
+      if(cur && r.s<=cur.e){cur.e=Math.max(cur.e,r.e);cur.devs.add(r.device_hash)}
+      else{ if(cur)out.push(cur); cur={commune:r.commune,quartier:r.quartier,s:r.s,e:r.e,devs:new Set([r.device_hash]),cs:{}} }
+      if(r.cause&&r.cause!=='inconnue') cur.cs[r.cause]=(cur.cs[r.cause]||0)+1;
+    }
+    if(cur)out.push(cur);
+  });
+  out.forEach(c=>{c.n=c.devs.size;c.ok=c.n>=CONFIG.VALID_MIN;const e=Object.entries(c.cs).sort((a,b)=>b[1]-a[1]);c.cause=e.length?e[0][0]:'inconnue'});
+  return out;
+}
+const fmtDur = ms => { const m=Math.max(0,Math.round(ms/6e4)); const h=Math.floor(m/60); return h? h+' h '+String(m%60).padStart(2,'0')+' min' : m+' min'; };
+const fmtH = ms => (ms/36e5).toFixed(1).replace('.',',');
+const fmtDate = iso => new Date(iso).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+
+/* ---------- actions ---------- */
+async function bigTap(){
+  if(!place){ openPlace(); return; }
+  if(!current){
+    const r={id:uuid(),commune:place.commune,quartier:place.quartier,started_at:new Date().toISOString(),ended_at:null,cause:'inconnue'};
+    current={id:r.id,started_at:r.started_at,commune:r.commune,quartier:r.quartier,cause:'inconnue'}; LS.set('current',current);
+    mine.unshift({...r}); LS.set('mine',mine);
+    try{ await apiInsert(r) }catch(e){ queue.push({t:'ins',r}); LS.set('queue',queue); toast('Enregistré, envoi dès le retour du réseau'); }
+    navigator.vibrate&&navigator.vibrate(40);
+  }else{
+    const end=new Date().toISOString(), id=current.id;
+    if(Date.now()-new Date(current.started_at)<6e4){ toast('Attends au moins 1 minute avant de confirmer le retour'); return; }
+    const cause=current.cause||'inconnue'; const m=mine.find(x=>x.id===id); if(m){m.ended_at=end;m.cause=cause; LS.set('mine',mine)}
+    current=null; LS.set('current',null);
+    try{ await apiEnd(id,end,cause) }catch(e){ queue.push({t:'end',id,end,cause}); LS.set('queue',queue); toast('Enregistré, envoi dès le retour du réseau'); }
+    toast('Merci, retour du courant enregistré');
+  }
+  await refresh();
+}
+async function savePast(){
+  const s=$('pS').value, e=$('pE').value;
+  if(!s||!e) return toast('Renseigne le début et la fin');
+  const S=new Date(s), E=new Date(e), now=Date.now();
+  if(E<=S) return toast('La fin doit être après le début');
+  if(E>now) return toast('La fin ne peut pas être dans le futur');
+  if(E-S>48*36e5) return toast('Durée maximale : 48 h');
+  if(now-S>30*864e5) return toast('Seulement les 30 derniers jours');
+  const r={id:uuid(),commune:place.commune,quartier:place.quartier,started_at:S.toISOString(),ended_at:E.toISOString(),cause:$('pC').value};
+  mine.unshift(r); LS.set('mine',mine);
+  try{ await apiInsert(r) }catch(err){ queue.push({t:'ins',r}); LS.set('queue',queue); }
+  closeSheets(); toast('Coupure ajoutée'); await refresh();
+}
+
+/* ---------- interface ---------- */
+let tick=null;
+function renderHome(){
+  $('place').innerHTML = place ? '📍 '+place.quartier+', '+place.commune+' <span class="mut">✎</span>' : '📍 Choisir mon quartier';
+  const b=$('big');
+  if(current){
+    b.className='big back'; b.innerHTML='<span class="ic">💡</span>Le courant<br>est revenu';
+    clearInterval(tick); const upd=()=>{$('state').innerHTML='Coupure en cours depuis <b>'+fmtDate(current.started_at)+'</b><div class="timer">'+fmtDur(Date.now()-new Date(current.started_at))+'</div>'}; upd(); tick=setInterval(upd,15000);
+  }else{
+    clearInterval(tick); b.className='big'; b.innerHTML='<span class="ic">⚡</span>Le courant<br>vient de couper';
+    $('state').innerHTML='Touche le bouton à chaque coupure';
+  }
+  const mk=(place?clusters(rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier)):[]).filter(c=>c.e>=Date.now()-1000&&!c.ended);
+  const live=place?rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier&&!r.ended_at&&Date.now()-new Date(r.started_at)<48*36e5):[];
+  const devs=new Set(live.map(r=>r.device_hash)).size;
+  $('around').innerHTML = place ? '<h3>Dans ton quartier</h3>'+(devs? '<div style="font-size:15px"><b>'+devs+'</b> personne'+(devs>1?'s':'')+' signale'+(devs>1?'nt':'')+' une coupure en cours</div>' : '<div class="mut" style="font-size:14px">Aucune coupure en cours signalée</div>') : '';
+}
+function renderCauses(){
+  const w=$('causes'); if(!current){w.innerHTML='';return}
+  w.innerHTML='<div class="mut" style="width:100%;font-size:12px">Cause de la coupure (facultatif)</div>'+Object.entries(CAUSES).map(([k,v])=>`<button class="${(current.cause||'inconnue')===k?'on':''}" onclick="setCause('${k}')">${v}</button>`).join('');
+}
+function setCause(k){ current.cause=k; LS.set('current',current); renderCauses(); }
+function renderStats(){
+  const since=Date.now()-per*864e5, ok=$('onlyOk').checked;
+  let cl=clusters(rows.filter(r=>comF==="Toutes"||r.commune===comF)).filter(c=>c.s>=since&&(!ok||c.ok));
+  const tot=cl.reduce((a,c)=>a+(c.e-c.s),0), quartiers=new Set(cl.map(c=>c.commune+c.quartier)).size;
+  const avg=cl.length?tot/cl.length:0;
+  $('kpis').innerHTML=`<div class="kpi"><b>${cl.length}</b><span>coupures</span></div><div class="kpi"><b>${fmtH(tot)}</b><span>heures sans courant</span></div><div class="kpi"><b>${cl.length?fmtDur(avg).replace(' min','').replace(' h ','h'):'-'}</b><span>durée moyenne</span></div>`;
+  const cg={}; cl.forEach(c=>{cg[c.cause]=cg[c.cause]||{n:0,ms:0};cg[c.cause].n++;cg[c.cause].ms+=c.e-c.s});
+  const cmax=Math.max(1,...Object.values(cg).map(v=>v.ms));
+  $('causesBars').innerHTML=cl.length?Object.entries(CAUSES).map(([k,l])=>{const v=cg[k]||{n:0,ms:0};return `<div class="bar"><div class="t"><b>${l}</b><span>${v.n} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${v.ms?Math.max(4,v.ms/cmax*100):0}%"></i></div></div>`}).join('')+'<p class="note">Cause renseignée par les déclarants. Elle reste « inconnue » tant que personne ne la précise.</p>':'<div class="empty">Pas encore de données</div>';
+  const seen=new Set(rows.filter(r=>new Date(r.started_at)>=since).map(r=>r.commune+'|'+r.quartier));
+  const miss=[]; Object.entries(ZONES).forEach(([c,qs])=>{if(comF==='Toutes'||comF===c)qs.forEach(q=>{if(!seen.has(c+'|'+q))miss.push(q+' ('+c+')')})});
+  $('gaps').innerHTML=miss.length?'<p class="note" style="margin:0 0 8px">Aucune déclaration sur la période. Absence de données ne veut pas dire absence de coupure.</p><div style="font-size:13px;line-height:1.7">'+miss.join(' · ')+'</div>':'<div class="empty">Tous les quartiers listés ont des données</div>';
+  const g={}; cl.forEach(c=>{const k=c.quartier+' · '+c.commune; g[k]=g[k]||{n:0,ms:0}; g[k].n++; g[k].ms+=c.e-c.s});
+  const arr=Object.entries(g).sort((a,b)=>b[1].ms-a[1].ms).slice(0,10), max=arr.length?arr[0][1].ms:1;
+  $('bars').innerHTML = arr.length? arr.map(([k,v])=>`<div class="bar"><div class="t"><b>${k}</b><span>${v.n} coupure${v.n>1?'s':''} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${Math.max(4,v.ms/max*100)}%"></i></div></div>`).join('') : '<div class="empty">Pas encore de données sur cette période</div>';
+  // comparaison annuelle
+  const all=clusters(rows.filter(r=>comF==="Toutes"||r.commune===comF)).filter(c=>!ok||c.ok), now=new Date(); let html='<table><tr><th>Mois</th><th class="n">Cette année</th><th class="n">An dernier</th><th class="n">Écart</th></tr>', any=false;
+  for(let i=0;i<6;i++){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1), a=d.getTime(), b=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(), a0=new Date(d.getFullYear()-1,d.getMonth(),1).getTime(), b0=new Date(d.getFullYear()-1,d.getMonth()+1,1).getTime();
+    const cur=all.filter(c=>c.s>=a&&c.s<b), prv=all.filter(c=>c.s>=a0&&c.s<b0), h=x=>x.reduce((s,c)=>s+(c.e-c.s),0);
+    let diff='<span class="mut">n/d</span>';
+    if(prv.length){ any=true; const p=Math.round((h(cur)-h(prv))/h(prv)*100); diff=`<span class="${p>0?'up':'down'}">${p>0?'+':''}${p} %</span>`; }
+    html+=`<tr><td>${MONTHS[d.getMonth()]} ${d.getFullYear()}</td><td class="n">${cur.length?fmtH(h(cur))+' h':'-'}</td><td class="n">${prv.length?fmtH(h(prv))+' h':'<span class="mut">pas de données</span>'}</td><td class="n">${diff}</td></tr>`;
+  }
+  $('cmp').innerHTML=html+'</table>'+(any?'':'<p class="note">La comparaison se remplira après 12 mois de collecte, ou en important les chiffres officiels du point de départ.</p>');
+}
+function renderMine(){
+  const done=mine.filter(m=>m.ended_at), ms=done.reduce((a,m)=>a+(new Date(m.ended_at)-new Date(m.started_at)),0);
+  $('mkpis').innerHTML=`<div class="kpi"><b>${mine.length}</b><span>déclarations</span></div><div class="kpi"><b>${fmtH(ms)}</b><span>heures</span></div><div class="kpi"><b>${done.length?fmtDur(ms/done.length).replace(' min',''):'-'}</b><span>durée moyenne</span></div>`;
+  $('mlist').innerHTML = mine.length? mine.slice(0,60).map(m=>`<div class="item"><div>${m.quartier}, ${m.commune}<small>${fmtDate(m.started_at)}${m.ended_at?' → '+fmtDate(m.ended_at):''}</small></div><span class="pill ${m.ended_at?'':'w'}">${m.ended_at?fmtDur(new Date(m.ended_at)-new Date(m.started_at)):'en cours'}</span></div>`).join('') : '<div class="empty">Aucune déclaration pour le moment</div>';
+}
+function renderAll(){
+  $('mode').textContent = REAL ? (queue.length? 'à synchroniser':'en ligne') : 'mode démo'; $('mode').className='badge'+(REAL?' on':'');
+  renderHome(); renderCauses(); renderStats(); renderMine();
+}
+function segs(){
+  $('segPer').innerHTML=[[7,'7 jours'],[30,'30 jours'],[365,'12 mois']].map(([d,l])=>`<button class="${per===d?'on':''}" onclick="per=${d};segs();renderStats()">${l}</button>`).join('');
+  $('segCom').innerHTML=['Toutes',...Object.keys(ZONES)].map(c=>`<button class="${comF===c?'on':''}" onclick="comF='${c}';segs();renderStats()">${c}</button>`).join('');
+}
+function exportCsv(){
+  const head='commune,quartier,debut,fin\n', body=rows.map(r=>[r.commune,r.quartier,r.started_at,r.ended_at||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([head+body],{type:'text/csv'})); a.download='coupures-gabon.csv'; a.click();
+}
+
+/* ---------- fenêtres ---------- */
+function openPlace(){
+  $('selCom').innerHTML=Object.keys(ZONES).map(c=>`<option>${c}</option>`).join(''); if(place)$('selCom').value=place.commune; fillQ();
+  if(place){const q=$('selQ'); const has=[...q.options].some(o=>o.value===place.quartier); if(has)q.value=place.quartier; else {q.value='__o'; $('other').value=place.quartier; toggleOther();}}
+  $('sPlace').classList.add('show');
+}
+function fillQ(){ $('selQ').innerHTML=ZONES[$('selCom').value].map(q=>`<option>${q}</option>`).join('')+'<option value="__o">Autre quartier</option>'; toggleOther(); }
+function toggleOther(){ $('otherW').style.display=$('selQ').value==='__o'?'block':'none'; }
+function savePlace(){
+  let q=$('selQ').value; if(q==='__o'){ q=$('other').value.trim(); if(q.length<2) return toast('Écris le nom du quartier'); }
+  place={commune:$('selCom').value,quartier:q}; LS.set('place',place); closeSheets(); renderAll();
+}
+function openPast(){
+  if(!place){ openPlace(); return; }
+  const z=n=>String(n).padStart(2,'0'), f=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());
+  const e=new Date(), s=new Date(e-36e5); $('pS').value=f(s); $('pE').value=f(e); $('pC').innerHTML=Object.entries(CAUSES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''); $('sPast').classList.add('show');
+}
+function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show')); }
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('act',s.id===b.dataset.t));
+  if(b.dataset.t==='stats') renderStats();
+});
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(tt); tt=setTimeout(()=>t.style.display='none',2800); }
+
+/* ---------- démarrage ---------- */
+segs(); renderAll(); refresh();
+if(!place) setTimeout(openPlace,400);
+window.addEventListener('online',refresh);
+setInterval(refresh,60000);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
