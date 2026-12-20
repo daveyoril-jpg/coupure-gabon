@@ -3,97 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0f1113">
 <title>Coupure Gabon</title>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coupure Gabon">
+<meta name="description" content="Signale les coupures d'électricité de ton quartier au Gabon et suis-les en direct.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23ffd100'/%3E%3Cpath d='M22.8 20.9A16 16 0 1 0 41.2 20.9' fill='none' stroke='%230f1113' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M32 9V19M32 27V35' stroke='%230f1113' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#0b1220;--card:#131c30;--card2:#1a2540;--line:#243253;--txt:#eef2fb;--mut:#8d9bbd;--amb:#ffb81c;--amb2:#ff8a00;--ok:#2ecc8f;--bad:#ff5d5d}
+:root{--bg:#0f1113;--panel:#17191c;--line:#2b2e33;--txt:#f1efe8;--mut:#9b9b93;--yel:#ffd100;--grn:#1faa59;--red:#e5483b;--blu:#3a75c4;--fh:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--fb:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{min-height:100vh;padding-bottom:84px;background:radial-gradient(900px 500px at 50% -10%,#1b2a55 0%,transparent 60%),var(--bg)}
-header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 6px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.2px}
-.logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--amb),var(--amb2));display:grid;place-items:center;font-style:normal;color:#1a1200;box-shadow:0 6px 18px #ff8a0044}
-.badge{font-size:11px;padding:4px 9px;border-radius:99px;background:#2a1f05;color:var(--amb);border:1px solid #5a430d}
-.badge.on{background:#08261b;color:var(--ok);border-color:#14543d}
-main{max-width:560px;margin:0 auto;padding:8px 16px}
-section{display:none;animation:in .25s ease}section.act{display:block}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:14px;font-size:14px;cursor:pointer}
-.hero{text-align:center;padding:26px 0 8px}
-.state{font-size:14px;color:var(--mut);margin-bottom:18px;min-height:20px}
-.state b{color:var(--txt)}
-.big{width:236px;height:236px;border-radius:50%;border:0;cursor:pointer;color:#1a1200;font-size:19px;font-weight:800;line-height:1.25;background:radial-gradient(circle at 35% 28%,#ffd66b,var(--amb) 45%,var(--amb2));box-shadow:0 0 0 10px #ffb81c14,0 0 0 22px #ffb81c0a,0 18px 50px #ff8a0055;transition:transform .12s;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 24px}
-.big:active{transform:scale(.96)}
-.big .ic{font-size:46px;line-height:1}
-.big.back{color:#02170f;background:radial-gradient(circle at 35% 28%,#8ff0c4,var(--ok) 50%,#13a56b);box-shadow:0 0 0 10px #2ecc8f14,0 0 0 22px #2ecc8f0a,0 18px 50px #13a56b55;animation:pulse 2.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 14px #2ecc8f18,0 0 0 30px #2ecc8f08,0 18px 50px #13a56b55}}
-.timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:800}
-.row{display:flex;gap:10px;margin:22px 0 0}
-.row>*{flex:1}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:13px 14px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;text-align:center}
-.btn.pri{background:linear-gradient(135deg,var(--amb),var(--amb2));color:#1a1200;border:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
-.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:700}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
-.kpi b{display:block;font-size:26px;color:var(--amb)}
-.kpi span{font-size:11px;color:var(--mut)}
-.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:12px}
-.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 4px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
-.seg button.on{background:var(--card2);color:var(--txt)}
-.bar{margin:11px 0}
-.bar .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
-.bar .t span{color:var(--mut)}
-.bar .b{height:9px;background:#0e1730;border-radius:9px;overflow:hidden}
-.bar .b i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--amb),var(--amb2))}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{color:var(--mut);font-weight:600;text-align:left;padding:6px 4px}
-td{padding:9px 4px;border-top:1px solid var(--line)}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-.up{color:var(--bad)}.down{color:var(--ok)}.mut{color:var(--mut)}
-.tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--mut)}
-.tog input{accent-color:var(--amb);width:18px;height:18px}
-.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
-.item:first-child{border-top:0}
-.item small{display:block;color:var(--mut);margin-top:3px}
-.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:#08261b;color:var(--ok);height:fit-content}
-.pill.w{background:#2a1f05;color:var(--amb)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0d1527ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;cursor:pointer;font-weight:600}
-nav button span{font-size:21px}
-nav button.on{color:var(--amb)}
-.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
-.sheet.show{display:flex}
-.sheet>div{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line)}
-.sheet h2{margin:0 0 4px;font-size:20px}
-.sheet p{margin:0 0 14px;color:var(--mut);font-size:13px}
-label{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px;font-weight:600}
-select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;background:#0e1730;color:var(--txt);border:1px solid var(--line);border-radius:12px;font-size:15px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:14px;display:none;z-index:20}
-.empty{color:var(--mut);font-size:14px;text-align:center;padding:18px 6px}
-.note{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.5}
-.causes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 0}.causes button{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 13px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}.causes button.on{background:var(--card2);color:var(--amb);border-color:#5a430d}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:16px}
+body{min-height:100vh;padding-bottom:78px}
+.flag{display:flex;height:4px}.flag i{flex:1}.flag i:nth-child(1){background:var(--grn)}.flag i:nth-child(2){background:var(--yel)}.flag i:nth-child(3){background:var(--blu)}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px}
+.logo svg{width:38px;height:38px;display:block}
+.logo b{font-family:var(--fh);font-weight:800;font-size:25px;letter-spacing:.8px;text-transform:uppercase;line-height:1}
+.logo b span{color:var(--yel)}
+.st{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.6px}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--mut)}.st.on i{background:var(--grn)}
+main{max-width:560px;margin:0 auto;padding:16px}
+section{display:none}section.act{display:block}
+h1,h2,h3{font-family:var(--fh);text-transform:uppercase;margin:0}
+.lbl{font-family:var(--fh);font-weight:700;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+.zone{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.zone h2{font-size:34px;font-weight:700;line-height:1.05;margin-top:4px}
+.zone small{display:block;font-family:var(--fb);text-transform:none;font-size:14px;color:var(--mut);font-weight:400;margin-top:2px}
+.link{background:none;border:0;color:var(--yel);font:600 14px var(--fb);padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cta{display:block;width:100%;margin-top:18px;padding:20px 18px;border:0;border-radius:4px;background:var(--yel);color:#111;text-align:left;cursor:pointer;font-family:var(--fb)}
+.cta b{display:block;font-family:var(--fh);font-size:32px;font-weight:800;text-transform:uppercase;line-height:1.05;letter-spacing:.4px}
+.cta span{display:block;font-size:15px;margin-top:4px;font-weight:500;opacity:.85}
+.cta:active{transform:translateY(1px)}
+.cta.ok{background:var(--grn);color:#04140a}
+.btn{display:block;width:100%;margin-top:12px;padding:15px 16px;background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--txt);font:600 15px var(--fb);text-align:center;cursor:pointer}
+.btn:active{background:var(--panel)}
+.alert{margin-top:18px;border:2px solid var(--red);border-radius:4px;padding:16px;background:#1d1413}
+.alert .tag{display:inline-block;background:var(--red);color:#fff;font-family:var(--fh);font-weight:800;letter-spacing:1px;font-size:15px;text-transform:uppercase;padding:3px 9px;border-radius:2px}
+.alert h2{font-size:34px;font-weight:700;margin-top:10px;line-height:1.05}
+.alert .since{margin-top:6px;color:var(--mut);font-size:15px}
+.alert .since b{color:var(--txt);font-family:var(--fh);font-size:22px;letter-spacing:.5px}
+.alert .same{margin-top:10px;padding-top:10px;border-top:1px solid #3a2623;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{border:1px solid var(--line);background:var(--panel);color:var(--mut);padding:9px 12px;border-radius:3px;font:600 14px var(--fb);cursor:pointer}
+.chips button.on{border-color:var(--yel);color:var(--yel)}
+textarea,select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;background:#0b0c0e;color:var(--txt);border:1px solid var(--line);border-radius:4px;font:16px var(--fb)}
+textarea{margin-top:12px;resize:none;height:74px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;margin-top:16px}
+.panel h3{font-size:19px;font-weight:700;letter-spacing:.8px;margin-bottom:10px}
+.cm{padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.cm:first-of-type{border-top:0}.cm small{display:block;color:var(--mut);font-size:12px;margin-bottom:3px}
+.seg{display:flex;margin-top:14px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;border-right:1px solid var(--line);background:transparent;color:var(--mut);padding:11px 4px;font:600 14px var(--fb);cursor:pointer}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--yel);color:#111}
+.tog{display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-size:14px;color:var(--mut);line-height:1.35}
+.tog input{accent-color:var(--yel);width:18px;height:18px;margin-top:1px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border:1px solid var(--line);border-radius:4px}
+.kpi{padding:14px 10px;border-right:1px solid var(--line);background:var(--panel)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:var(--fh);font-size:34px;font-weight:800;color:var(--yel);line-height:1}
+.kpi span{font-size:12px;color:var(--mut);display:block;margin-top:4px}
+.bar{margin:14px 0}.bar .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}.bar .t span{color:var(--mut);white-space:nowrap}
+.bar .b{height:10px;background:#0b0c0e;border:1px solid var(--line)}.bar .b i{display:block;height:100%;background:var(--yel)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--mut);font-weight:600;text-align:left;padding:6px 4px;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 4px;border-top:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--red)}.down{color:var(--grn)}.mut{color:var(--mut)}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.item:first-child{border-top:0}
+.item small{display:block;color:var(--mut);margin-top:3px;font-size:13px}
+.pill{font-family:var(--fh);font-weight:700;font-size:16px;color:var(--grn);white-space:nowrap}.pill.w{color:var(--red)}
+.note{font-size:13px;color:var(--mut);line-height:1.5;margin:12px 0 0}
+.empty{color:var(--mut);font-size:15px;padding:10px 0}
+#map{height:340px;border:1px solid var(--line);border-radius:4px;margin-top:14px;background:#0b0c0e}
+.leaflet-container{font-family:var(--fb)}
+.dark-dot{background:var(--red);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 6px #e5483b55}
+.lg{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.inst{margin-top:16px;border:1px solid var(--yel);border-radius:4px;padding:14px 16px;font-size:14px;line-height:1.5;display:none}.inst b{font-family:var(--fh);font-size:19px;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:4px}.inst .btn{margin-top:10px;background:var(--yel);color:#111;border:0}.inst .x{float:right;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:0 4px}
+.sign{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);line-height:1.6;text-align:center}
+.sign b{color:var(--txt);font-weight:600}.sign a{color:var(--yel)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0f1113;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;border-top:3px solid transparent;color:var(--mut);padding:10px 4px 9px;font:700 13px var(--fh);letter-spacing:1px;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--yel);border-top-color:var(--yel)}
+.sheet{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:9}.sheet.show{display:flex}
+.sheet>div{width:100%;max-width:560px;background:var(--panel);border-top:3px solid var(--yel);padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h2{font-size:30px;font-weight:700}.sheet p{margin:4px 0 8px;color:var(--mut);font-size:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.7px}
+.flash{position:fixed;left:0;right:0;top:0;z-index:20;transform:translateY(-110%);transition:transform .25s;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;font-family:var(--fh);font-weight:700;font-size:21px;text-transform:uppercase;letter-spacing:.5px;color:#fff}
+.flash.show{transform:none}.flash.bad{background:var(--red)}.flash.ok{background:var(--grn);color:#04140a}.flash.info{background:#2b2e33}
 </style>
 </head>
 <body>
+<div class="flash" id="flash"></div>
+<div class="flag"><i></i><i></i><i></i></div>
 <header>
-  <div class="logo"><i>⚡</i>Coupure Gabon</div>
-  <span class="badge" id="mode"></span>
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" fill="#ffd100"/><path d="M22.8 20.9A16 16 0 1 0 41.2 20.9" fill="none" stroke="#0f1113" stroke-width="6" stroke-linecap="round"/><path d="M32 9V19M32 27V35" stroke="#0f1113" stroke-width="6" stroke-linecap="round"/></svg>
+    <b>Coupure <span>Gabon</span></b>
+  </div>
+  <div class="st" id="mode"><i></i><em style="font-style:normal"></em></div>
 </header>
 
 <main>
   <section id="home" class="act">
-    <div class="hero">
-      <div style="margin-bottom:16px"><span class="chip" id="place" onclick="openPlace()"></span></div>
-      <div class="state" id="state"></div>
-      <button class="big" id="big" onclick="bigTap()"></button>
-      <div class="causes" id="causes"></div>
+    <div class="zone">
+      <div><div class="lbl">Ma zone</div><h2 id="zoneName"></h2></div>
+      <button class="link" onclick="openPlace()">Modifier</button>
     </div>
-    <div class="card" id="around"></div>
-    <div class="row">
-      <button class="btn" onclick="openPast()">🕓 Ajouter une coupure passée</button>
-    </div>
+    <div id="action"></div>
+    <div id="around"></div>
+    <button class="btn" onclick="openPast()">Ajouter une coupure passée</button>
   </section>
 
   <section id="stats">
@@ -101,24 +125,37 @@ select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;backg
     <div class="seg" id="segCom"></div>
     <label class="tog"><input type="checkbox" id="onlyOk" onchange="renderStats()"> Afficher seulement les coupures confirmées par au moins 3 personnes</label>
     <div class="kpis" id="kpis"></div>
-    <div class="card"><h3>Par quartier</h3><div id="bars"></div></div>
-    <div class="card"><h3>Causes</h3><div id="causesBars"></div></div>
-    <div class="card"><h3>Données manquantes</h3><div id="gaps"></div></div>
-    <div class="card"><h3>Comparaison avec l'an dernier</h3><div id="cmp"></div></div>
-    <div class="row"><button class="btn" onclick="exportCsv()">⬇ Exporter les données (CSV)</button></div>
-    <p class="note">Une coupure est « confirmée » quand au moins 3 appareils différents la signalent dans le même quartier sur la même période. Les données sont ouvertes : chacun peut les vérifier.</p>
+    <div class="panel"><h3>Par quartier</h3><div id="bars"></div></div>
+    <div class="panel"><h3>Causes</h3><div id="causesBars"></div></div>
+    <div class="panel"><h3>Comparaison avec l'an dernier</h3><div id="cmp"></div></div>
+    <div class="panel"><h3>Données manquantes</h3><div id="gaps"></div></div>
+    <button class="btn" onclick="exportCsv(rows,'coupures-gabon')">Exporter toutes les données (CSV)</button>
+    <p class="note">Une coupure est « confirmée » quand au moins 3 appareils différents la signalent dans le même quartier sur la même période. Les données sont ouvertes, chacun peut les vérifier.</p>
+  </section>
+
+  <section id="map_s">
+    <div class="kpis" id="dkpis"></div>
+    <div id="map"></div>
+    <div class="lg"><span><i style="background:#e5483b"></i>Sans courant</span><span><i style="background:#3d7a52"></i>Rien de signalé</span></div>
+    <div class="panel"><h3>Quartiers sans courant</h3><div id="darkList"></div></div>
+    <p class="note">Positions des quartiers approximatives. Un quartier apparaît en rouge dès qu'une coupure y est signalée et pas encore terminée. Le chiffre indique combien de personnes la signalent.</p>
   </section>
 
   <section id="mine">
     <div class="kpis" id="mkpis"></div>
-    <div class="card"><h3>Mes déclarations</h3><div id="mlist"></div></div>
+    <div class="panel"><h3>Mes déclarations</h3><div id="mlist"></div></div>
+    <button class="btn" onclick="exportMine()">Exporter mes coupures (CSV)</button>
   </section>
+
+  <div class="inst" id="inst"></div>
+  <div class="sign">Conçu par <b>Dave LEKOGO</b><br><a href="mailto:daveyoril@gmail.com">daveyoril@gmail.com</a><br>Données ouvertes et anonymes</div>
 </main>
 
 <nav>
-  <button class="on" data-t="home"><span>⚡</span>Signaler</button>
-  <button data-t="stats"><span>📊</span>Chiffres</button>
-  <button data-t="mine"><span>🗒️</span>Mes coupures</button>
+  <button class="on" data-t="home"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.2v.3"/></svg>Signaler</button>
+  <button data-t="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Chiffres</button>
+  <button data-t="map_s"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14"/></svg>Carte</button>
+  <button data-t="mine"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Mes coupures</button>
 </nav>
 
 <div class="sheet" id="sPlace"><div>
@@ -126,7 +163,7 @@ select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;backg
   <label>Commune</label><select id="selCom" onchange="fillQ()"></select>
   <label>Quartier</label><select id="selQ" onchange="toggleOther()"></select>
   <div id="otherW" style="display:none"><label>Nom du quartier</label><input type="text" id="other" maxlength="40" placeholder="Ex. Bas de Gué-Gué"></div>
-  <div class="row"><button class="btn pri" onclick="savePlace()">Valider</button></div>
+  <button class="cta" style="margin-top:20px" onclick="savePlace()"><b style="font-size:26px">Valider</b></button>
 </div></div>
 
 <div class="sheet" id="sPast"><div>
@@ -134,25 +171,46 @@ select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;backg
   <label>Début</label><input type="datetime-local" id="pS">
   <label>Fin</label><input type="datetime-local" id="pE">
   <label>Cause (si tu la connais)</label><select id="pC"></select>
-  <div class="row"><button class="btn" onclick="closeSheets()">Annuler</button><button class="btn pri" onclick="savePast()">Enregistrer</button></div>
+  <label>Commentaire (facultatif)</label><textarea id="pM" maxlength="200" placeholder="Ex. Coupure après l'orage, tout le quartier"></textarea>
+  <button class="cta" style="margin-top:16px" onclick="savePast()"><b style="font-size:26px">Enregistrer</b></button>
+  <button class="btn" onclick="closeSheets()">Annuler</button>
 </div></div>
 
-<div class="toast" id="toast"></div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-/* ====== CONFIGURATION ======
-   Laisser vide = mode démo (données locales d'exemple).
-   Pour le mode réel, renseigner l'URL et la clé "anon" de Supabase. */
+/* ====== CONFIGURATION ====== */
 const CONFIG = { SUPABASE_URL: "https://iambxkpdghpzeeqgwpia.supabase.co", SUPABASE_KEY: "sb_publishable_hrEjmF4-uoBDieKgN7-5Yw_UEetV-ld", VALID_MIN: 3 };
 
 const ZONES = {
-  "Libreville": ["Louis","Glass","Nombakélé","Akébé","Batterie IV","Lalala","Mont-Bouët","Montagne Sainte","Plaine Orety","Charbonnages","Sablière","Nzeng-Ayong","Awendjé","Plein Ciel","Belle-Vue","Sotéga","PK5","PK8","Alibandeng","Atong-Abè"],
-  "Akanda": ["Angondjé","Cap Estérias","Okala","Sablière Akanda","Bikélé"],
-  "Owendo": ["Owendo centre","Alénakiri","Akournam","Barracuda","Nzoumboulou"]
+  "Libreville": ["Akébé Plaine","Akébé Ville","Alibandeng","Ancien Sobraga","Atong Abè","Avorbam","Awendjé","Bas de Gué-Gué","Batavéa","Batterie IV","Belle-Vue 1","Belle-Vue 2","Bordamur","Charbonnages","Cocotiers","Derrière la Prison","Glass","Gué-Gué","Lalala","Likouala","Louis","Lycée National","Mont-Bouët","Montagne Sainte","Nkembo","Nombakélé","Nzeng-Ayong","Oloumi","PK5","PK6","PK7","PK8","PK9","PK10","PK12","Plaine Niger","Plaine Orety","Plein Ciel","Quaben","Rio","Sablière","Sibang","Sotéga","Toulon","Vallée Sainte-Anne","Venez-Voir"],
+  "Akanda": ["Angondjé","Bikélé","Cap Estérias","Malibé 1","Malibé 2","Mondah","Okala"],
+  "Owendo": ["Owendo centre","Alénakiri","Akournam","Barracuda","Mindoubé","Nzoumboulou"],
+  "Ntoum": ["Ntoum centre","Nkok","Kinguélé"]
 };
+const GEO = {"Libreville":[0.3925,9.4540],"Akanda":[0.5150,9.4430],"Owendo":[0.2900,9.5000],"Ntoum":[0.3900,9.7600]};
+const XY = {"Louis":[0.3930,9.4480],"Glass":[0.3990,9.4600],"Nombakélé":[0.3830,9.4560],"Akébé Plaine":[0.3700,9.4580],"Akébé Ville":[0.3770,9.4640],"Alibandeng":[0.3560,9.4610],"Atong Abè":[0.4210,9.4670],"Awendjé":[0.4080,9.4560],"Batterie IV":[0.3880,9.4520],"Belle-Vue 1":[0.3830,9.4720],"Belle-Vue 2":[0.3800,9.4770],"Charbonnages":[0.3950,9.4640],"Lalala":[0.4090,9.4720],"Mont-Bouët":[0.3920,9.4600],"Nkembo":[0.4000,9.4490],"Nzeng-Ayong":[0.3760,9.4850],"Oloumi":[0.4020,9.4700],"PK5":[0.4180,9.4830],"PK8":[0.4400,9.4950],"PK12":[0.4720,9.5100],"Plein Ciel":[0.4120,9.4800],"Sablière":[0.3640,9.4470],"Sibang":[0.4220,9.4950],"Sotéga":[0.4210,9.4560],"Angondjé":[0.5230,9.4730],"Cap Estérias":[0.5760,9.3480],"Okala":[0.5050,9.4630],"Bikélé":[0.5200,9.4300],"Owendo centre":[0.2970,9.5020],"Alénakiri":[0.3050,9.5130],"Akournam":[0.2800,9.5050],"Barracuda":[0.2870,9.4900],"Nzoumboulou":[0.3000,9.4850],"Ntoum centre":[0.3900,9.7600],"Nkok":[0.3500,9.6700]};
+function xyOf(c,q){ if(XY[q]) return XY[q]; const g=GEO[c]||GEO.Libreville; let h=0; for(const ch of q) h=(h*31+ch.charCodeAt(0))%997; return [g[0]+((h%40)-20)*0.0009, g[1]+(((h>>2)%40)-20)*0.0009]; }
+const DEPTS={"type":"FeatureCollection","features":[{"type":"Feature","properties":{"n":"Komo"},"geometry":{"type":"Polygon","coordinates":[[[10.8232,0.2618],[10.8231,0.2627],[10.8275,0.277],[10.8402,0.2951],[10.8441,0.3082],[10.8449,0.3184],[10.8419,0.3295],[10.8325,0.3441],[10.831,0.353],[10.833,0.3599],[10.8421,0.3703],[10.8483,0.3748],[10.8553,0.3859],[10.8612,0.4008],[10.8713,0.4755],[10.8758,0.4859],[10.8926,0.509],[10.903,0.5268],[10.9035,0.5397],[10.9072,0.5501],[10.9238,0.5686],[10.9283,0.58],[10.9313,0.5998],[10.9352,0.6114],[10.9426,0.6206],[10.9518,0.6285],[10.9585,0.6377],[10.961,0.6459],[10.9652,0.6723],[10.9714,0.6993],[10.9719,0.759],[10.9823,0.7709],[10.98,0.7808],[10.9726,0.7867],[10.9701,0.7944],[10.9711,0.8028],[10.9647,0.8223],[10.9662,0.8404],[10.857,0.8018],[10.7718,0.7736],[10.6768,0.7397],[10.6438,0.7258],[10.5468,0.6951],[10.5324,0.6865],[10.4923,0.6763],[10.4693,0.6639],[10.4394,0.6525],[10.422,0.6515],[10.4193,0.6324],[10.4077,0.6274],[10.395,0.6251],[10.3543,0.6235],[10.3377,0.6212],[10.2894,0.5798],[10.2805,0.5698],[10.2762,0.5531],[10.27,0.5462],[10.253,0.5369],[10.2449,0.5272],[10.2356,0.5206],[10.2255,0.5168],[10.2085,0.5017],[10.1563,0.4622],[10.1153,0.4603],[10.0998,0.4626],[10.0778,0.4789],[10.0623,0.487],[10.0526,0.4878],[10.0399,0.492],[9.9931,0.5113],[9.9807,0.5141],[9.9668,0.5141],[9.9586,0.5106],[9.9574,0.5106],[9.9601,0.4978],[9.9581,0.4911],[9.922,0.4211],[9.9081,0.3894],[9.9074,0.3778],[9.9113,0.3629],[9.9111,0.354],[9.9042,0.3429],[9.8908,0.3278],[9.8688,0.2938],[9.8636,0.2639],[9.8544,0.2488],[9.8499,0.2379],[9.8472,0.2253],[9.8443,0.1896],[9.8787,0.1911],[9.9012,0.1955],[9.9344,0.2099],[9.9451,0.2162],[9.9551,0.2176],[9.9732,0.2062],[9.9905,0.2021],[10.02,0.2007],[10.0388,0.2025],[10.0444,0.2003],[10.0362,0.1918],[10.0259,0.1881],[10.0023,0.183],[9.9687,0.1863],[9.9499,0.1918],[9.9234,0.1907],[9.888,0.1693],[9.8728,0.1564],[9.8514,0.1302],[9.8426,0.1254],[9.8398,0.1259],[9.8397,0.0795],[9.8455,0.0561],[9.8529,-0.0411],[9.8561,-0.0517],[9.8631,-0.0644],[9.8717,-0.1166],[9.8759,-0.1329],[9.8821,-0.1461],[9.8975,-0.1654],[9.9066,-0.1745],[9.9101,-0.1832],[9.9098,-0.1941],[9.9059,-0.2032],[9.8868,-0.2305],[9.8742,-0.2567],[9.8593,-0.2805],[9.8237,-0.3186],[9.795,-0.3364],[9.79,-0.3436],[9.7886,-0.3484],[9.7973,-0.3477],[9.8076,-0.351],[9.8173,-0.3669],[9.8274,-0.3693],[9.8383,-0.3691],[9.847,-0.3664],[9.8556,-0.3594],[9.8611,-0.351],[9.8722,-0.3424],[9.8848,-0.3362],[9.9049,-0.3151],[9.9118,-0.2961],[9.9165,-0.2904],[9.9225,-0.2877],[9.9309,-0.2879],[9.9386,-0.2906],[9.9465,-0.2978],[9.9559,-0.3037],[9.9646,-0.3065],[9.9809,-0.3035],[9.998,-0.3151],[10.0034,-0.324],[10.0081,-0.3518],[10.0168,-0.3783],[10.019,-0.4045],[10.0356,-0.4035],[10.0455,-0.4015],[10.0648,-0.3884],[10.0737,-0.3802],[10.1148,-0.3689],[10.125,-0.3632],[10.1371,-0.351],[10.147,-0.3456],[10.1601,-0.3429],[10.1678,-0.3391],[10.1818,-0.3249],[10.1915,-0.3191],[10.2132,-0.3102],[10.2341,-0.2915],[10.2548,-0.2788],[10.2623,-0.2689],[10.3063,-0.2231],[10.3165,-0.2042],[10.3354,-0.1907],[10.3478,-0.1864],[10.376,-0.1656],[10.3992,-0.159],[10.4131,-0.1493],[10.5288,-0.0522],[10.5342,-0.0429],[10.5361,-0.0325],[10.5396,-0.0282],[10.552,-0.0259],[10.5601,-0.0228],[10.5648,-0.0143],[10.5624,0.0174],[10.559,0.0275],[10.5594,0.0383],[10.5667,0.0449],[10.5806,0.0476],[10.5918,0.0518],[10.6027,0.0634],[10.6116,0.0835],[10.6181,0.0905],[10.6356,0.0913],[10.6452,0.0936],[10.6518,0.0994],[10.6576,0.1095],[10.6607,0.1213],[10.6503,0.1436],[10.649,0.1518],[10.6495,0.1629],[10.653,0.1748],[10.6592,0.1867],[10.6763,0.1958],[10.6822,0.2052],[10.6817,0.2156],[10.6785,0.2226],[10.6792,0.2302],[10.6914,0.2357],[10.7129,0.2379],[10.7234,0.2421],[10.7493,0.2452],[10.7663,0.2495],[10.7849,0.2595],[10.8085,0.2611],[10.8232,0.2618]]]}},{"type":"Feature","properties":{"n":"Haut-Komo"},"geometry":{"type":"Polygon","coordinates":[[[10.9662,0.8404],[10.983,0.858],[10.984,0.932],[10.986,0.9417],[10.9964,0.9679],[10.9988,0.9775],[10.9982,0.9985],[10.5916,0.9971],[10.4292,0.9981],[10.43,0.8637],[10.429,0.8516],[10.423,0.8426],[10.3963,0.8147],[10.3849,0.7852],[10.3787,0.7568],[10.379,0.7424],[10.3908,0.7199],[10.402,0.7048],[10.4064,0.6951],[10.4114,0.6775],[10.422,0.6515],[10.4394,0.6525],[10.4693,0.6639],[10.4923,0.6763],[10.5324,0.6865],[10.5468,0.6951],[10.6438,0.7258],[10.6768,0.7397],[10.7718,0.7736],[10.857,0.8018],[10.9662,0.8404]]]}},{"type":"Feature","properties":{"n":"Noya"},"geometry":{"type":"Polygon","coordinates":[[[10.422,0.6515],[10.4114,0.6775],[10.4064,0.6951],[10.402,0.7048],[10.3908,0.7199],[10.379,0.7424],[10.3787,0.7568],[10.3849,0.7852],[10.3963,0.8147],[10.423,0.8426],[10.429,0.8516],[10.43,0.8637],[10.4292,0.9981],[10.3184,0.9988],[10.1489,0.9971],[9.9999,0.9981],[9.9942,0.9936],[9.9926,0.9799],[9.9931,0.9502],[9.9808,0.9323],[9.9661,0.9271],[9.9562,0.9273],[9.9388,0.9316],[9.9262,0.937],[9.9071,0.95],[9.8897,0.9691],[9.8807,0.9868],[9.854,1.0],[9.8429,1.0047],[9.8344,1.0061],[9.8238,1.0061],[9.8075,1.0007],[9.7999,1.0002],[9.7946,1.0026],[9.7902,1.0133],[9.7821,1.045],[9.7596,1.059],[9.719,1.0588],[9.6798,1.0541],[9.6682,1.0605],[9.6619,1.0553],[9.659,1.0409],[9.6533,1.0248],[9.6423,1.0178],[9.6187,1.0127],[9.5847,1.0086],[9.572,0.9879],[9.5662,0.9735],[9.5576,0.9602],[9.5507,0.9441],[9.557,0.9285],[9.5645,0.921],[9.5685,0.9089],[9.5703,0.8893],[9.5812,0.8311],[9.5933,0.8196],[9.6109,0.7591],[9.6153,0.73],[9.6117,0.6975],[9.6086,0.6149],[9.6861,0.6142],[9.7004,0.6095],[9.7237,0.6085],[9.7398,0.6132],[9.7517,0.6196],[9.7673,0.6204],[9.7816,0.6184],[9.8019,0.6223],[9.8165,0.6288],[9.8487,0.6268],[9.8631,0.6164],[9.8797,0.581],[9.8929,0.5667],[9.9014,0.5496],[9.9118,0.5237],[9.9204,0.5152],[9.9335,0.5117],[9.9574,0.5106],[9.9586,0.5106],[9.9668,0.5141],[9.9807,0.5141],[9.9931,0.5113],[10.0399,0.492],[10.0526,0.4878],[10.0623,0.487],[10.0778,0.4789],[10.0998,0.4626],[10.1153,0.4603],[10.1563,0.4622],[10.2085,0.5017],[10.2255,0.5168],[10.2356,0.5206],[10.2449,0.5272],[10.253,0.5369],[10.27,0.5462],[10.2762,0.5531],[10.2805,0.5698],[10.2894,0.5798],[10.3377,0.6212],[10.3543,0.6235],[10.395,0.6251],[10.4077,0.6274],[10.4193,0.6324],[10.422,0.6515]]]}},{"type":"Feature","properties":{"n":"Libreville"},"geometry":{"type":"Polygon","coordinates":[[[9.4684,0.3499],[9.5053,0.3817],[9.5115,0.3946],[9.5239,0.4508],[9.5227,0.4602],[9.5165,0.4694],[9.5048,0.4748],[9.4932,0.4751],[9.4776,0.4795],[9.4685,0.485],[9.4615,0.4929],[9.4558,0.507],[9.4526,0.5372],[9.4496,0.5463],[9.4318,0.5513],[9.4194,0.5451],[9.4058,0.535],[9.3875,0.5176],[9.3728,0.5013],[9.3885,0.4799],[9.3966,0.4663],[9.4055,0.4556],[9.428,0.4087],[9.463,0.3611],[9.4684,0.3499]]]}},{"type":"Feature","properties":{"n":"Komo-Mondah"},"geometry":{"type":"Polygon","coordinates":[[[9.9574,0.5106],[9.9335,0.5117],[9.9204,0.5152],[9.9118,0.5237],[9.9014,0.5496],[9.8929,0.5667],[9.8797,0.581],[9.8631,0.6164],[9.8487,0.6268],[9.8165,0.6288],[9.8019,0.6223],[9.7816,0.6184],[9.7673,0.6204],[9.7517,0.6196],[9.7398,0.6132],[9.7237,0.6085],[9.7004,0.6095],[9.6861,0.6142],[9.6086,0.6149],[9.6083,0.6053],[9.6165,0.585],[9.6176,0.5684],[9.615,0.5352],[9.612,0.5209],[9.5999,0.5091],[9.5914,0.5109],[9.6028,0.5386],[9.6043,0.5673],[9.6021,0.5847],[9.5914,0.588],[9.5844,0.5773],[9.5729,0.5684],[9.5615,0.5707],[9.5571,0.5832],[9.5445,0.602],[9.539,0.6134],[9.5394,0.6219],[9.5316,0.6308],[9.5157,0.6577],[9.5047,0.6618],[9.4903,0.657],[9.466,0.6448],[9.4519,0.643],[9.4257,0.6496],[9.4132,0.647],[9.4018,0.6334],[9.3557,0.6223],[9.3339,0.6205],[9.3225,0.6149],[9.3184,0.6042],[9.3147,0.5802],[9.3143,0.5544],[9.3158,0.5404],[9.3243,0.5271],[9.3494,0.5161],[9.3704,0.5046],[9.3728,0.5013],[9.3875,0.5176],[9.4058,0.535],[9.4194,0.5451],[9.4318,0.5513],[9.4496,0.5463],[9.4526,0.5372],[9.4558,0.507],[9.4615,0.4929],[9.4685,0.485],[9.4776,0.4795],[9.4932,0.4751],[9.5048,0.4748],[9.5165,0.4694],[9.5227,0.4602],[9.5239,0.4508],[9.5115,0.3946],[9.5053,0.3817],[9.4684,0.3499],[9.4929,0.3062],[9.5176,0.2859],[9.5253,0.2866],[9.5316,0.2918],[9.5394,0.2944],[9.546,0.2988],[9.5644,0.2988],[9.5711,0.3014],[9.574,0.3102],[9.5803,0.3091],[9.5847,0.3036],[9.5881,0.2944],[9.5958,0.2855],[9.6205,0.2708],[9.6589,0.242],[9.6821,0.2276],[9.6947,0.2232],[9.7323,0.2213],[9.7596,0.1999],[9.785,0.19],[9.8031,0.1852],[9.8149,0.1848],[9.8443,0.1896],[9.8472,0.2253],[9.8499,0.2379],[9.8544,0.2488],[9.8636,0.2639],[9.8688,0.2938],[9.8908,0.3278],[9.9042,0.3429],[9.9111,0.354],[9.9113,0.3629],[9.9074,0.3778],[9.9081,0.3894],[9.922,0.4211],[9.9581,0.4911],[9.9601,0.4978],[9.9574,0.5106]]]}},{"type":"Feature","properties":{"n":"Komo-Oc\u00e8an"},"geometry":{"type":"Polygon","coordinates":[[[9.8398,0.1259],[9.8348,0.1269],[9.8216,0.1354],[9.8098,0.1361],[9.7954,0.1339],[9.781,0.1247],[9.778,0.1191],[9.7799,0.111],[9.7861,0.1007],[9.8038,0.0778],[9.8201,0.0494],[9.8238,0.0398],[9.8171,0.0387],[9.8024,0.0513],[9.778,0.0845],[9.754,0.1136],[9.7408,0.1262],[9.7323,0.1313],[9.7212,0.1324],[9.7024,0.1276],[9.691,0.1265],[9.6799,0.1284],[9.6744,0.135],[9.6714,0.1417],[9.6648,0.1468],[9.6585,0.149],[9.6485,0.1483],[9.6419,0.1457],[9.6338,0.1398],[9.6098,0.1147],[9.6024,0.1129],[9.598,0.1191],[9.591,0.1483],[9.5866,0.1571],[9.5788,0.166],[9.553,0.1763],[9.5364,0.1796],[9.5191,0.1763],[9.5139,0.1689],[9.5106,0.1583],[9.5095,0.1446],[9.5135,0.1199],[9.5139,0.1044],[9.5124,0.0952],[9.5069,0.0926],[9.4991,0.093],[9.4932,0.0974],[9.4888,0.1066],[9.4866,0.1302],[9.4811,0.1457],[9.4719,0.1627],[9.4553,0.1774],[9.4501,0.1855],[9.4405,0.1944],[9.4287,0.1981],[9.3984,0.194],[9.3911,0.1889],[9.377,0.1756],[9.3719,0.1771],[9.3689,0.1859],[9.37,0.1999],[9.3855,0.2069],[9.3877,0.214],[9.3818,0.232],[9.3807,0.2464],[9.3892,0.2737],[9.3914,0.2892],[9.3911,0.3029],[9.3881,0.322],[9.3841,0.3379],[9.377,0.3456],[9.363,0.3475],[9.3413,0.3313],[9.3236,0.3106],[9.311,0.2756],[9.3121,0.2626],[9.3206,0.2468],[9.3298,0.2092],[9.3431,0.1328],[9.359,0.0561],[9.3612,0.0229],[9.3656,0.014],[9.3675,0.0026],[9.3498,-0.0321],[9.3464,-0.0432],[9.3483,-0.0568],[9.3597,-0.0834],[9.3604,-0.0959],[9.3593,-0.1085],[9.3531,-0.1394],[9.349,-0.1527],[9.3247,-0.2069],[9.3202,-0.2261],[9.3221,-0.301],[9.3417,-0.3156],[9.3467,-0.327],[9.3553,-0.3585],[9.3635,-0.3733],[9.3741,-0.401],[9.3811,-0.4142],[9.3897,-0.4226],[9.3991,-0.4283],[9.4063,-0.4372],[9.4137,-0.4538],[9.4222,-0.4642],[9.4333,-0.482],[9.4432,-0.4892],[9.4576,-0.4911],[9.488,-0.4897],[9.4964,-0.4921],[9.5029,-0.4996],[9.5115,-0.5055],[9.5412,-0.5147],[9.5487,-0.5199],[9.5571,-0.5295],[9.5823,-0.5627],[9.5922,-0.5704],[9.6026,-0.5808],[9.6083,-0.5609],[9.6026,-0.5498],[9.5992,-0.53],[9.6039,-0.5077],[9.6031,-0.4944],[9.5997,-0.4879],[9.5967,-0.4604],[9.5907,-0.4478],[9.5875,-0.4305],[9.5831,-0.4241],[9.59,-0.4196],[9.614,-0.4174],[9.6237,-0.4139],[9.6348,-0.3993],[9.6531,-0.3914],[9.6606,-0.3854],[9.6719,-0.384],[9.6818,-0.38],[9.6983,-0.3702],[9.7463,-0.3648],[9.7598,-0.3601],[9.7823,-0.3489],[9.7886,-0.3484],[9.79,-0.3436],[9.795,-0.3364],[9.8237,-0.3186],[9.8593,-0.2805],[9.8742,-0.2567],[9.8868,-0.2305],[9.9059,-0.2032],[9.9098,-0.1941],[9.9101,-0.1832],[9.9066,-0.1745],[9.8975,-0.1654],[9.8821,-0.1461],[9.8759,-0.1329],[9.8717,-0.1166],[9.8631,-0.0644],[9.8561,-0.0517],[9.8529,-0.0411],[9.8455,0.0561],[9.8397,0.0795],[9.8398,0.1259]]]}}]};
+let LM=null, LL=null;
+function renderMap(){
+  const live={}; rows.filter(r=>!r.ended_at&&Date.now()-new Date(r.started_at)<48*36e5).forEach(r=>{const k=r.commune+'|'+r.quartier; (live[k]=live[k]||{c:r.commune,q:r.quartier,d:new Set(),s:r.started_at}).d.add(r.device_hash); if(r.started_at<live[k].s) live[k].s=r.started_at;});
+  const arr=Object.values(live).sort((a,b)=>b.d.size-a.d.size);
+  $('dkpis').innerHTML=`<div class="kpi"><b>${arr.length}</b><span>quartiers sans courant</span></div><div class="kpi"><b>${new Set(arr.map(x=>x.c)).size}</b><span>communes touchées</span></div><div class="kpi"><b>${arr.reduce((a,x)=>a+x.d.size,0)}</b><span>signalements</span></div>`;
+  $('darkList').innerHTML=arr.length?arr.map(x=>`<div class="item"><div>${esc(x.q)}, ${esc(x.c)}<small>depuis ${fmtDate(x.s)} · ${fmtDur(Date.now()-new Date(x.s))}</small></div><span class="pill w">${x.d.size} pers.</span></div>`).join(''):'<div class="empty">Aucune coupure en cours signalée</div>';
+  if(!window.L||!$('map_s').classList.contains('act')) return;
+  if(!LM){ LM=L.map('map',{zoomControl:true}).setView([0.40,9.50],11); L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(LM); LL=L.layerGroup().addTo(LM);
+    L.geoJSON(DEPTS,{style:f=>({color:f.properties.n==='Libreville'?'#ffd100':'#6b6f76',weight:f.properties.n==='Libreville'?2:1,fillColor:f.properties.n==='Libreville'?'#ffd100':'#6b6f76',fillOpacity:.07,dashArray:f.properties.n==='Libreville'?null:'4 4'}),onEachFeature:(f,l)=>l.bindTooltip(({'Libreville':'Libreville et Akanda','Komo-Mondah':'Owendo et Ntoum'})[f.properties.n]||f.properties.n,{sticky:true})}).addTo(LM); }
+  setTimeout(()=>LM.invalidateSize(),50);
+  LL.clearLayers();
+  Object.entries(ZONES).forEach(([c,qs])=>qs.forEach(q=>{ if(live[c+'|'+q]) return; L.circleMarker(xyOf(c,q),{radius:5,color:'#3d7a52',fillColor:'#3d7a52',fillOpacity:.9,weight:1}).bindTooltip(q+' ('+c+')').addTo(LL); }));
+  arr.forEach(x=>{ const p=xyOf(x.c,x.q); L.circleMarker(p,{radius:22,color:'#e5483b',fillColor:'#e5483b',fillOpacity:.22,weight:1}).addTo(LL); L.circleMarker(p,{radius:9,color:'#fff',fillColor:'#e5483b',fillOpacity:1,weight:2}).bindTooltip('<b>'+x.q+'</b><br>'+x.d.size+' pers. · depuis '+fmtDur(Date.now()-new Date(x.s)),{permanent:x.d.size>=1,direction:'top',offset:[0,-8]}).addTo(LL); });
+  const pts=arr.map(x=>xyOf(x.c,x.q)); if(pts.length&&!LM._fit){ LM.fitBounds(pts,{padding:[40,40],maxZoom:13}); LM._fit=1; }
+}
 const CAUSES = {inconnue:"Je ne sais pas",programmee:"Programmée",delestage:"Délestage",panne:"Panne réseau"};
 const MONTHS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = s => String(s||'').replace(/https?:\/\/\S+|www\.\S+/gi,'[lien retiré]').replace(/\s+/g,' ').trim().slice(0,200);
 const LS = { get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
 const REAL = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c=='x'?r:(r&3|8)).toString(16)}));
@@ -163,43 +221,30 @@ let rows = [], per = 30, comF = "Toutes";
 /* ---------- données ---------- */
 const H = () => { const h={apikey:CONFIG.SUPABASE_KEY,'Content-Type':'application/json'}; if(!CONFIG.SUPABASE_KEY.startsWith('sb_')) h.Authorization='Bearer '+CONFIG.SUPABASE_KEY; return h; };
 async function apiInsert(r){
-  if(!REAL){ const d=LS.get('demo',[]); d.push({id:r.id,commune:r.commune,quartier:r.quartier,started_at:r.started_at,ended_at:r.ended_at,cause:r.cause||'inconnue',device_hash:'me'}); LS.set('demo',d); return; }
+  if(!REAL){ const d=LS.get('demo',[]); d.push({...r,device_hash:'me'}); LS.set('demo',d); return; }
   const res = await fetch(CONFIG.SUPABASE_URL+'/rest/v1/outages',{method:'POST',headers:{...H(),Prefer:'return=minimal'},body:JSON.stringify({...r,device_id:DID})});
   if(!res.ok) throw new Error('insert');
 }
-async function apiEnd(id,end,cause){
-  if(!REAL){ const d=LS.get('demo',[]); const x=d.find(o=>o.id===id); if(x){x.ended_at=end;x.cause=cause||'inconnue'} LS.set('demo',d); return; }
-  const res = await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/end_outage',{method:'POST',headers:H(),body:JSON.stringify({p_id:id,p_device:DID,p_end:end,p_cause:cause||'inconnue'})});
+async function apiEnd(id,end,cause,comment){
+  if(!REAL){ const d=LS.get('demo',[]); const x=d.find(o=>o.id===id); if(x){x.ended_at=end;x.cause=cause||'inconnue';x.comment=comment||null} LS.set('demo',d); return; }
+  const res = await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/end_outage',{method:'POST',headers:H(),body:JSON.stringify({p_id:id,p_device:DID,p_end:end,p_cause:cause||'inconnue',p_comment:comment||null})});
   if(!res.ok) throw new Error('end');
 }
 async function apiLoad(){
-  if(!REAL){ seedDemo(); return LS.get('demo',[]); }
+  if(!REAL) return LS.get('demo',[]);
   const since = new Date(Date.now()-400*864e5).toISOString();
   const res = await fetch(CONFIG.SUPABASE_URL+'/rest/v1/outages_public?select=*&started_at=gte.'+since+'&order=started_at.desc&limit=10000',{headers:H()});
   if(!res.ok) throw new Error('load');
   return res.json();
 }
-function seedDemo(){
-  if(LS.get('demo',null)) return;
-  const out=[], now=Date.now();
-  Object.entries(ZONES).forEach(([c,qs])=>qs.slice(0,8).forEach((q,qi)=>{
-    const n = 10 + Math.floor(Math.random()*26) + (c==="Libreville"?8:0);
-    for(let i=0;i<n;i++){
-      const cz=['inconnue','programmee','delestage','panne'][Math.floor(Math.random()*4)]; const s = now - Math.random()*60*864e5, dur=(20+Math.random()*240)*6e4, k=1+Math.floor(Math.random()*6);
-      for(let j=0;j<k;j++){ const o=(Math.random()*8-4)*6e4;
-        out.push({id:uuid(),commune:c,quartier:q,started_at:new Date(s+o).toISOString(),ended_at:new Date(s+o+dur).toISOString(),cause:cz,device_hash:'d'+qi+'_'+j+'_'+Math.floor(Math.random()*4)});}
-    }
-  }));
-  LS.set('demo',out);
-}
 async function sync(){
   if(!queue.length) return;
   const rest=[];
-  for(const q of queue){ try{ q.t==='ins'?await apiInsert(q.r):await apiEnd(q.id,q.end,q.cause);}catch(e){rest.push(q)} }
+  for(const q of queue){ try{ q.t==='ins'?await apiInsert(q.r):await apiEnd(q.id,q.end,q.cause,q.comment);}catch(e){rest.push(q)} }
   queue=rest; LS.set('queue',queue);
 }
 async function refresh(){
-  try{ await sync(); rows = await apiLoad(); }catch(e){ toast('Hors ligne : données en mémoire'); }
+  try{ await sync(); rows = await apiLoad(); }catch(e){ flash('Hors ligne, les données affichées peuvent être anciennes','info'); }
   renderAll();
 }
 
@@ -223,79 +268,84 @@ function clusters(list){
 const fmtDur = ms => { const m=Math.max(0,Math.round(ms/6e4)); const h=Math.floor(m/60); return h? h+' h '+String(m%60).padStart(2,'0')+' min' : m+' min'; };
 const fmtH = ms => (ms/36e5).toFixed(1).replace('.',',');
 const fmtDate = iso => new Date(iso).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+let ft; function flash(m,k){ const f=$('flash'); f.textContent=m; f.className='flash show '+(k||'info'); clearTimeout(ft); ft=setTimeout(()=>f.className='flash '+(k||'info'),4200); }
 
 /* ---------- actions ---------- */
 async function bigTap(){
   if(!place){ openPlace(); return; }
   if(!current){
-    const r={id:uuid(),commune:place.commune,quartier:place.quartier,started_at:new Date().toISOString(),ended_at:null,cause:'inconnue'};
-    current={id:r.id,started_at:r.started_at,commune:r.commune,quartier:r.quartier,cause:'inconnue'}; LS.set('current',current);
+    const r={id:uuid(),commune:place.commune,quartier:place.quartier,started_at:new Date().toISOString(),ended_at:null,cause:'inconnue',comment:null};
+    current={id:r.id,started_at:r.started_at,commune:r.commune,quartier:r.quartier,cause:'inconnue',comment:''}; LS.set('current',current);
     mine.unshift({...r}); LS.set('mine',mine);
-    try{ await apiInsert(r) }catch(e){ queue.push({t:'ins',r}); LS.set('queue',queue); toast('Enregistré, envoi dès le retour du réseau'); }
-    navigator.vibrate&&navigator.vibrate(40);
+    flash('Coupure signalée dans ta zone : '+place.quartier,'bad');
+    navigator.vibrate&&navigator.vibrate([60,40,60]);
+    renderHome();
+    try{ await apiInsert(r) }catch(e){ queue.push({t:'ins',r}); LS.set('queue',queue); }
   }else{
-    const end=new Date().toISOString(), id=current.id;
-    if(Date.now()-new Date(current.started_at)<6e4){ toast('Attends au moins 1 minute avant de confirmer le retour'); return; }
-    const cause=current.cause||'inconnue'; const m=mine.find(x=>x.id===id); if(m){m.ended_at=end;m.cause=cause; LS.set('mine',mine)}
+    if(Date.now()-new Date(current.started_at)<6e4){ flash('Attends au moins une minute avant de confirmer le retour','info'); return; }
+    const end=new Date().toISOString(), id=current.id, cause=current.cause||'inconnue', comment=clean(current.comment)||null;
+    const m=mine.find(x=>x.id===id); if(m){m.ended_at=end;m.cause=cause;m.comment=comment; LS.set('mine',mine)}
     current=null; LS.set('current',null);
-    try{ await apiEnd(id,end,cause) }catch(e){ queue.push({t:'end',id,end,cause}); LS.set('queue',queue); toast('Enregistré, envoi dès le retour du réseau'); }
-    toast('Merci, retour du courant enregistré');
+    flash('Retour du courant enregistré, merci','ok');
+    renderHome();
+    try{ await apiEnd(id,end,cause,comment) }catch(e){ queue.push({t:'end',id,end,cause,comment}); LS.set('queue',queue); }
   }
   await refresh();
 }
 async function savePast(){
   const s=$('pS').value, e=$('pE').value;
-  if(!s||!e) return toast('Renseigne le début et la fin');
+  if(!s||!e) return flash('Renseigne le début et la fin','info');
   const S=new Date(s), E=new Date(e), now=Date.now();
-  if(E<=S) return toast('La fin doit être après le début');
-  if(E>now) return toast('La fin ne peut pas être dans le futur');
-  if(E-S>48*36e5) return toast('Durée maximale : 48 h');
-  if(now-S>30*864e5) return toast('Seulement les 30 derniers jours');
-  const r={id:uuid(),commune:place.commune,quartier:place.quartier,started_at:S.toISOString(),ended_at:E.toISOString(),cause:$('pC').value};
+  if(E<=S) return flash('La fin doit être après le début','info');
+  if(E>now) return flash('La fin ne peut pas être dans le futur','info');
+  if(E-S>48*36e5) return flash('Durée maximale : 48 h','info');
+  if(now-S>30*864e5) return flash('Seulement les 30 derniers jours','info');
+  const r={id:uuid(),commune:place.commune,quartier:place.quartier,started_at:S.toISOString(),ended_at:E.toISOString(),cause:$('pC').value,comment:clean($('pM').value)||null};
   mine.unshift(r); LS.set('mine',mine);
   try{ await apiInsert(r) }catch(err){ queue.push({t:'ins',r}); LS.set('queue',queue); }
-  closeSheets(); toast('Coupure ajoutée'); await refresh();
+  closeSheets(); flash('Coupure ajoutée','ok'); await refresh();
 }
 
 /* ---------- interface ---------- */
 let tick=null;
 function renderHome(){
-  $('place').innerHTML = place ? '📍 '+place.quartier+', '+place.commune+' <span class="mut">✎</span>' : '📍 Choisir mon quartier';
-  const b=$('big');
-  if(current){
-    b.className='big back'; b.innerHTML='<span class="ic">💡</span>Le courant<br>est revenu';
-    clearInterval(tick); const upd=()=>{$('state').innerHTML='Coupure en cours depuis <b>'+fmtDate(current.started_at)+'</b><div class="timer">'+fmtDur(Date.now()-new Date(current.started_at))+'</div>'}; upd(); tick=setInterval(upd,15000);
-  }else{
-    clearInterval(tick); b.className='big'; b.innerHTML='<span class="ic">⚡</span>Le courant<br>vient de couper';
-    $('state').innerHTML='Touche le bouton à chaque coupure';
-  }
-  const mk=(place?clusters(rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier)):[]).filter(c=>c.e>=Date.now()-1000&&!c.ended);
-  const live=place?rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier&&!r.ended_at&&Date.now()-new Date(r.started_at)<48*36e5):[];
+  $('zoneName').innerHTML = place ? esc(place.quartier)+'<small>'+esc(place.commune)+'</small>' : 'À définir';
+  const box=$('action'); clearInterval(tick);
+  if(!place){ box.innerHTML='<button class="cta" onclick="openPlace()"><b>Choisir mon quartier</b><span>Pour pouvoir signaler une coupure</span></button>'; $('around').innerHTML=''; return; }
+  const live=rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier&&!r.ended_at&&Date.now()-new Date(r.started_at)<48*36e5);
   const devs=new Set(live.map(r=>r.device_hash)).size;
-  $('around').innerHTML = place ? '<h3>Dans ton quartier</h3>'+(devs? '<div style="font-size:15px"><b>'+devs+'</b> personne'+(devs>1?'s':'')+' signale'+(devs>1?'nt':'')+' une coupure en cours</div>' : '<div class="mut" style="font-size:14px">Aucune coupure en cours signalée</div>') : '';
+  if(!current){
+    box.innerHTML='<button class="cta" onclick="bigTap()"><b>Signaler une coupure</b><span>Le courant vient de couper chez moi</span></button>';
+  }else{
+    const same = devs>1 ? '<b>'+devs+' personnes</b> signalent cette coupure dans ta zone.' : 'Tu es le premier à la signaler dans ta zone.';
+    box.innerHTML=`<div class="alert"><span class="tag">Coupure en cours</span><h2>${esc(current.quartier)}</h2><div class="since">Depuis ${fmtDate(current.started_at)} · <b id="tm">${fmtDur(Date.now()-new Date(current.started_at))}</b></div><div class="same">${same}</div></div>
+    <div class="chips" id="causes">${Object.entries(CAUSES).map(([k,v])=>`<button class="${(current.cause||'inconnue')===k?'on':''}" onclick="setCause('${k}')">${v}</button>`).join('')}</div>
+    <textarea id="cmt" maxlength="200" placeholder="Un commentaire ? (facultatif)" oninput="current.comment=this.value;LS.set('current',current)">${esc(current.comment||'')}</textarea>
+    <button class="cta ok" onclick="bigTap()"><b>Le courant est revenu</b><span>Touche ici quand l'électricité est de retour</span></button>`;
+    tick=setInterval(()=>{const t=$('tm'); if(t&&current) t.textContent=fmtDur(Date.now()-new Date(current.started_at))},15000);
+  }
+  const cms=rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier&&r.comment&&Date.now()-new Date(r.started_at)<7*864e5).sort((a,b)=>new Date(b.started_at)-new Date(a.started_at)).slice(0,5);
+  $('around').innerHTML='<div class="panel"><h3>Dans ton quartier</h3>'+
+    (devs?'<div style="font-size:16px"><b>'+devs+'</b> personne'+(devs>1?'s':'')+' signale'+(devs>1?'nt':'')+' une coupure en cours</div>':'<div class="mut">Aucune coupure en cours signalée</div>')+
+    (cms.length?'<div style="margin-top:12px">'+cms.map(r=>`<div class="cm"><small>${fmtDate(r.started_at)} · ${CAUSES[r.cause]||CAUSES.inconnue}</small>${esc(r.comment)}</div>`).join('')+'</div>':'')+'</div>';
 }
-function renderCauses(){
-  const w=$('causes'); if(!current){w.innerHTML='';return}
-  w.innerHTML='<div class="mut" style="width:100%;font-size:12px">Cause de la coupure (facultatif)</div>'+Object.entries(CAUSES).map(([k,v])=>`<button class="${(current.cause||'inconnue')===k?'on':''}" onclick="setCause('${k}')">${v}</button>`).join('');
-}
-function setCause(k){ current.cause=k; LS.set('current',current); renderCauses(); }
+function setCause(k){ current.cause=k; LS.set('current',current); document.querySelectorAll('#causes button').forEach(b=>b.classList.toggle('on',b.textContent===CAUSES[k])); }
 function renderStats(){
   const since=Date.now()-per*864e5, ok=$('onlyOk').checked;
-  let cl=clusters(rows.filter(r=>comF==="Toutes"||r.commune===comF)).filter(c=>c.s>=since&&(!ok||c.ok));
-  const tot=cl.reduce((a,c)=>a+(c.e-c.s),0), quartiers=new Set(cl.map(c=>c.commune+c.quartier)).size;
-  const avg=cl.length?tot/cl.length:0;
+  const scope=rows.filter(r=>comF==="Toutes"||r.commune===comF);
+  const cl=clusters(scope).filter(c=>c.s>=since&&(!ok||c.ok));
+  const tot=cl.reduce((a,c)=>a+(c.e-c.s),0), avg=cl.length?tot/cl.length:0;
   $('kpis').innerHTML=`<div class="kpi"><b>${cl.length}</b><span>coupures</span></div><div class="kpi"><b>${fmtH(tot)}</b><span>heures sans courant</span></div><div class="kpi"><b>${cl.length?fmtDur(avg).replace(' min','').replace(' h ','h'):'-'}</b><span>durée moyenne</span></div>`;
+  const g={}; cl.forEach(c=>{const k=c.quartier+' · '+c.commune; g[k]=g[k]||{n:0,ms:0}; g[k].n++; g[k].ms+=c.e-c.s});
+  const arr=Object.entries(g).sort((a,b)=>b[1].ms-a[1].ms).slice(0,12), max=arr.length?arr[0][1].ms:1;
+  $('bars').innerHTML = arr.length? arr.map(([k,v])=>`<div class="bar"><div class="t"><b>${esc(k)}</b><span>${v.n} coupure${v.n>1?'s':''} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${Math.max(3,v.ms/max*100)}%"></i></div></div>`).join('') : '<div class="empty">Pas encore de données sur cette période</div>';
   const cg={}; cl.forEach(c=>{cg[c.cause]=cg[c.cause]||{n:0,ms:0};cg[c.cause].n++;cg[c.cause].ms+=c.e-c.s});
   const cmax=Math.max(1,...Object.values(cg).map(v=>v.ms));
-  $('causesBars').innerHTML=cl.length?Object.entries(CAUSES).map(([k,l])=>{const v=cg[k]||{n:0,ms:0};return `<div class="bar"><div class="t"><b>${l}</b><span>${v.n} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${v.ms?Math.max(4,v.ms/cmax*100):0}%"></i></div></div>`}).join('')+'<p class="note">Cause renseignée par les déclarants. Elle reste « inconnue » tant que personne ne la précise.</p>':'<div class="empty">Pas encore de données</div>';
+  $('causesBars').innerHTML=cl.length?Object.entries(CAUSES).map(([k,l])=>{const v=cg[k]||{n:0,ms:0};return `<div class="bar"><div class="t"><b>${l}</b><span>${v.n} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${v.ms?Math.max(3,v.ms/cmax*100):0}%"></i></div></div>`}).join('')+'<p class="note">Cause indiquée par les déclarants. Elle reste « inconnue » tant que personne ne la précise.</p>':'<div class="empty">Pas encore de données</div>';
   const seen=new Set(rows.filter(r=>new Date(r.started_at)>=since).map(r=>r.commune+'|'+r.quartier));
-  const miss=[]; Object.entries(ZONES).forEach(([c,qs])=>{if(comF==='Toutes'||comF===c)qs.forEach(q=>{if(!seen.has(c+'|'+q))miss.push(q+' ('+c+')')})});
-  $('gaps').innerHTML=miss.length?'<p class="note" style="margin:0 0 8px">Aucune déclaration sur la période. Absence de données ne veut pas dire absence de coupure.</p><div style="font-size:13px;line-height:1.7">'+miss.join(' · ')+'</div>':'<div class="empty">Tous les quartiers listés ont des données</div>';
-  const g={}; cl.forEach(c=>{const k=c.quartier+' · '+c.commune; g[k]=g[k]||{n:0,ms:0}; g[k].n++; g[k].ms+=c.e-c.s});
-  const arr=Object.entries(g).sort((a,b)=>b[1].ms-a[1].ms).slice(0,10), max=arr.length?arr[0][1].ms:1;
-  $('bars').innerHTML = arr.length? arr.map(([k,v])=>`<div class="bar"><div class="t"><b>${k}</b><span>${v.n} coupure${v.n>1?'s':''} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${Math.max(4,v.ms/max*100)}%"></i></div></div>`).join('') : '<div class="empty">Pas encore de données sur cette période</div>';
-  // comparaison annuelle
-  const all=clusters(rows.filter(r=>comF==="Toutes"||r.commune===comF)).filter(c=>!ok||c.ok), now=new Date(); let html='<table><tr><th>Mois</th><th class="n">Cette année</th><th class="n">An dernier</th><th class="n">Écart</th></tr>', any=false;
+  const miss=[]; Object.entries(ZONES).forEach(([c,qs])=>{if(comF==='Toutes'||comF===c)qs.forEach(q=>{if(!seen.has(c+'|'+q))miss.push(esc(q)+' ('+c+')')})});
+  $('gaps').innerHTML=miss.length?'<p class="note" style="margin:0 0 10px">Aucune déclaration sur la période. Absence de données ne veut pas dire absence de coupure.</p><div style="font-size:14px;line-height:1.7">'+miss.join(' · ')+'</div>':'<div class="empty">Tous les quartiers listés ont des données</div>';
+  const all=clusters(scope).filter(c=>!ok||c.ok), now=new Date(); let html='<table><tr><th>Mois</th><th class="n">Cette année</th><th class="n">An dernier</th><th class="n">Écart</th></tr>', any=false;
   for(let i=0;i<6;i++){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1), a=d.getTime(), b=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(), a0=new Date(d.getFullYear()-1,d.getMonth(),1).getTime(), b0=new Date(d.getFullYear()-1,d.getMonth()+1,1).getTime();
     const cur=all.filter(c=>c.s>=a&&c.s<b), prv=all.filter(c=>c.s>=a0&&c.s<b0), h=x=>x.reduce((s,c)=>s+(c.e-c.s),0);
@@ -307,21 +357,23 @@ function renderStats(){
 }
 function renderMine(){
   const done=mine.filter(m=>m.ended_at), ms=done.reduce((a,m)=>a+(new Date(m.ended_at)-new Date(m.started_at)),0);
-  $('mkpis').innerHTML=`<div class="kpi"><b>${mine.length}</b><span>déclarations</span></div><div class="kpi"><b>${fmtH(ms)}</b><span>heures</span></div><div class="kpi"><b>${done.length?fmtDur(ms/done.length).replace(' min',''):'-'}</b><span>durée moyenne</span></div>`;
-  $('mlist').innerHTML = mine.length? mine.slice(0,60).map(m=>`<div class="item"><div>${m.quartier}, ${m.commune}<small>${fmtDate(m.started_at)}${m.ended_at?' → '+fmtDate(m.ended_at):''}</small></div><span class="pill ${m.ended_at?'':'w'}">${m.ended_at?fmtDur(new Date(m.ended_at)-new Date(m.started_at)):'en cours'}</span></div>`).join('') : '<div class="empty">Aucune déclaration pour le moment</div>';
+  $('mkpis').innerHTML=`<div class="kpi"><b>${mine.length}</b><span>déclarations</span></div><div class="kpi"><b>${fmtH(ms)}</b><span>heures</span></div><div class="kpi"><b>${done.length?fmtDur(ms/done.length).replace(' min','').replace(' h ','h'):'-'}</b><span>durée moyenne</span></div>`;
+  $('mlist').innerHTML = mine.length? mine.slice(0,60).map(m=>`<div class="item"><div>${esc(m.quartier)}, ${esc(m.commune)}<small>${fmtDate(m.started_at)}${m.ended_at?' → '+fmtDate(m.ended_at):''}${m.cause&&m.cause!=='inconnue'?' · '+CAUSES[m.cause]:''}</small>${m.comment?'<small>'+esc(m.comment)+'</small>':''}</div><span class="pill ${m.ended_at?'':'w'}">${m.ended_at?fmtDur(new Date(m.ended_at)-new Date(m.started_at)):'en cours'}</span></div>`).join('') : '<div class="empty">Aucune déclaration pour le moment</div>';
 }
 function renderAll(){
-  $('mode').textContent = REAL ? (queue.length? 'à synchroniser':'en ligne') : 'mode démo'; $('mode').className='badge'+(REAL?' on':'');
-  renderHome(); renderCauses(); renderStats(); renderMine();
+  const on=REAL&&!queue.length; $('mode').className='st'+(on?' on':''); $('mode').lastChild.textContent = REAL ? (queue.length?'à synchroniser':'en ligne') : 'démo';
+  renderHome(); renderStats(); renderMine(); renderMap();
 }
 function segs(){
   $('segPer').innerHTML=[[7,'7 jours'],[30,'30 jours'],[365,'12 mois']].map(([d,l])=>`<button class="${per===d?'on':''}" onclick="per=${d};segs();renderStats()">${l}</button>`).join('');
   $('segCom').innerHTML=['Toutes',...Object.keys(ZONES)].map(c=>`<button class="${comF===c?'on':''}" onclick="comF='${c}';segs();renderStats()">${c}</button>`).join('');
 }
-function exportCsv(){
-  const head='commune,quartier,debut,fin\n', body=rows.map(r=>[r.commune,r.quartier,r.started_at,r.ended_at||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([head+body],{type:'text/csv'})); a.download='coupures-gabon.csv'; a.click();
+function exportCsv(list,name){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const body=list.map(r=>[r.commune,r.quartier,r.started_at,r.ended_at||'',r.cause||'',r.comment||''].map(q).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeffcommune,quartier,debut,fin,cause,commentaire\n'+body],{type:'text/csv;charset=utf-8'})); a.download=name+'.csv'; a.click();
 }
+function exportMine(){ if(!mine.length) return flash("Tu n'as encore rien déclaré",'info'); exportCsv(mine,'mes-coupures'); }
 
 /* ---------- fenêtres ---------- */
 function openPlace(){
@@ -332,28 +384,43 @@ function openPlace(){
 function fillQ(){ $('selQ').innerHTML=ZONES[$('selCom').value].map(q=>`<option>${q}</option>`).join('')+'<option value="__o">Autre quartier</option>'; toggleOther(); }
 function toggleOther(){ $('otherW').style.display=$('selQ').value==='__o'?'block':'none'; }
 function savePlace(){
-  let q=$('selQ').value; if(q==='__o'){ q=$('other').value.trim(); if(q.length<2) return toast('Écris le nom du quartier'); }
+  let q=$('selQ').value; if(q==='__o'){ q=$('other').value.trim(); if(q.length<2) return flash('Écris le nom du quartier','info'); }
   place={commune:$('selCom').value,quartier:q}; LS.set('place',place); closeSheets(); renderAll();
 }
 function openPast(){
   if(!place){ openPlace(); return; }
   const z=n=>String(n).padStart(2,'0'), f=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());
-  const e=new Date(), s=new Date(e-36e5); $('pS').value=f(s); $('pE').value=f(e); $('pC').innerHTML=Object.entries(CAUSES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''); $('sPast').classList.add('show');
+  const e=new Date(), s=new Date(e-36e5); $('pS').value=f(s); $('pE').value=f(e);
+  $('pC').innerHTML=Object.entries(CAUSES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''); $('pM').value='';
+  $('sPast').classList.add('show');
 }
 function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show')); }
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('act',s.id===b.dataset.t));
-  if(b.dataset.t==='stats') renderStats();
+  window.scrollTo(0,0); if(b.dataset.t==='stats') renderStats(); if(b.dataset.t==='map_s') renderMap();
 });
-let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(tt); tt=setTimeout(()=>t.style.display='none',2800); }
 
+/* ---------- installation ---------- */
+let DP=null;
+const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function showInst(){
+  const b=$('inst'); if(standalone||LS.get('instNo',0)) return;
+  if(isiOS){ b.innerHTML='<button class="x" onclick="hideInst()" aria-label="Fermer">×</button><b>Installer sur iPhone</b>Ouvre ce lien dans <b style="display:inline;font-size:14px">Safari</b>, touche le bouton Partager (le carré avec une flèche), puis « Sur l\'écran d\'accueil ». L\'application s\'ouvre ensuite en plein écran, comme les autres.'; b.style.display='block'; }
+  else if(DP){ b.innerHTML='<button class="x" onclick="hideInst()" aria-label="Fermer">×</button><b>Installer l\'application</b>Ajoute Coupure Gabon à ton écran d\'accueil, sans passer par un magasin d\'applications.<button class="btn" onclick="doInst()">Installer</button>'; b.style.display='block'; }
+}
+function hideInst(){ LS.set('instNo',1); $('inst').style.display='none'; }
+async function doInst(){ if(!DP) return; DP.prompt(); await DP.userChoice; DP=null; $('inst').style.display='none'; }
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;showInst();});
+window.addEventListener('appinstalled',()=>{$('inst').style.display='none';flash('Application installée','ok')});
+if(isiOS) setTimeout(showInst,1500);
 /* ---------- démarrage ---------- */
 segs(); renderAll(); refresh();
 if(!place) setTimeout(openPlace,400);
 window.addEventListener('online',refresh);
-setInterval(refresh,60000);
+setInterval(()=>{ if(!document.activeElement||document.activeElement.id!=='cmt') refresh(); },60000);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
