@@ -193,7 +193,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
   </section>
 
   <div class="inst" id="inst"></div>
-  <div class="sign">Conçu par <b>Dave LEKOGO</b><br><a href="mailto:daveyoril@gmail.com">daveyoril@gmail.com</a><br>Données ouvertes et anonymes<br><button class="alink" onclick="openAbout()">À propos, confidentialité et mentions légales</button></div>
+  <div class="sign">Conçu par <b>Dave LEKOGO</b><br><a href="mailto:daveyoril@gmail.com">daveyoril@gmail.com</a><br>Données ouvertes et anonymes<br><button class="alink" onclick="openAbout()">À propos, confidentialité et mentions légales</button><br><button class="alink" onclick="openAbout('abtInst')">Installer l'application</button></div>
 </main>
 
 <nav>
@@ -208,6 +208,11 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
   <details class="abt" open><summary>Le projet</summary><div>
     <p><b>Coupure Gabon</b> est un outil citoyen et gratuit qui recense les coupures d'électricité dans les communes du Gabon, en commençant par le Grand Libreville, Port-Gentil, Franceville, Oyem, Moanda et Lambaréné. L'idée vient d'un constat simple. Pour discuter sérieusement des coupures, il faut des chiffres publics, commune par commune et mois par mois, comparés au même mois de l'année précédente.</p>
     <p>Cet outil ne remplace ni la SEEG, ni le régulateur, ni aucune administration. Il n'est lié à aucune d'entre elles. Il sert de <b>relevé de vérification citoyen</b> : chacun peut comparer ce qu'il vit chez lui aux chiffres officiels, le jour où ils sont publiés.</p>
+  </div></details>
+  <details class="abt" id="abtInst"><summary>Installer l'application</summary><div>
+    <p><b>iPhone</b> : ouvre le lien dans Safari, touche le bouton Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».</p>
+    <p><b>Android</b> : dans Chrome, touche les trois points puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
+    <p><b>Sans connexion</b> : une fois ouverte une première fois avec du réseau, l'application s'ouvre même hors ligne. Tu peux signaler une coupure, et le signalement part tout seul dès que le réseau revient. Les chiffres et la carte ne se mettent à jour qu'avec du réseau.</p>
   </div></details>
   <details class="abt"><summary>Comment ça marche</summary><div>
     <ul><li>Tu choisis ton quartier une seule fois.</li><li>Tu touches le bouton rond quand le courant coupe chez toi.</li><li>Tu touches « Le courant est revenu » quand l'électricité est rétablie. La durée se calcule toute seule.</li><li>Tu peux ajouter une coupure passée, une cause et un commentaire facultatif.</li></ul>
@@ -616,7 +621,7 @@ function openPast(){
   $('pC').innerHTML=Object.entries(CAUSES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''); $('pM').value='';
   $('sPast').classList.add('show');
 }
-function openAbout(){ $('sAbout').classList.add('show'); }
+function openAbout(id){ $('sAbout').classList.add('show'); if(id){ document.querySelectorAll('#sAbout details').forEach(d=>d.open=(d.id===id)); const e=$(id); if(e) setTimeout(()=>e.scrollIntoView({block:'start'}),50); } }
 function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show')); }
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets()}));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -630,6 +635,7 @@ let DP=null;
 const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function showInst(){
+  return;
   const b=$('inst'); if(standalone||LS.get('instNo',0)) return;
   if(isiOS){ b.innerHTML='<button class="x" onclick="hideInst()" aria-label="Fermer">×</button><b>Installer sur iPhone</b>Ouvre ce lien dans <b style="display:inline;font-size:14px">Safari</b>, touche le bouton Partager (le carré avec une flèche), puis « Sur l\'écran d\'accueil ». L\'application s\'ouvre ensuite en plein écran, comme les autres.'; b.style.display='block'; }
   else if(DP){ b.innerHTML='<button class="x" onclick="hideInst()" aria-label="Fermer">×</button><b>Installer l\'application</b>Ajoute Coupure Gabon à ton écran d\'accueil, sans passer par un magasin d\'applications.<button class="btn" onclick="doInst()">Installer</button>'; b.style.display='block'; }
