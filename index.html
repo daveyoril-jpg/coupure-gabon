@@ -36,12 +36,18 @@ h1,h2,h3{font-family:var(--fh);text-transform:uppercase;margin:0}
 .lbl{font-family:var(--fh);font-weight:700;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
 .zone{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .zone h2{font-size:34px;font-weight:700;line-height:1.05;margin-top:4px}
-.zone small{display:block;font-family:var(--fb);text-transform:none;font-size:14px;color:var(--mut);font-weight:400;margin-top:2px}
+.zone small{display:block;font-family:var(--fb);text-transform:uppercase;letter-spacing:2px;font-size:13px;color:var(--mut);font-weight:600;margin-top:4px}
 .link{background:none;border:0;color:var(--yel);font:600 14px var(--fb);padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.cta{display:block;width:100%;margin-top:18px;padding:20px 18px;border:0;border-radius:4px;background:var(--yel);color:#111;text-align:left;cursor:pointer;font-family:var(--fb)}
+.cta{display:block;width:100%;margin-top:18px;padding:20px 18px;border:0;border-radius:18px;background:var(--yel);color:#111;text-align:left;cursor:pointer;font-family:var(--fb)}
 .cta b{display:block;font-family:var(--fh);font-size:32px;font-weight:800;text-transform:uppercase;line-height:1.05;letter-spacing:.4px}
 .cta span{display:block;font-size:15px;margin-top:4px;font-weight:500;opacity:.85}
 .cta:active{transform:translateY(1px)}
+.pwrw{text-align:center;margin-top:22px}
+.pwr{display:block;margin:0 auto;width:196px;height:196px;border-radius:50%;border:0;background:var(--yel);cursor:pointer;box-shadow:0 0 0 10px rgba(255,209,0,.13),0 0 0 24px rgba(255,209,0,.06);transition:transform .12s}
+.pwr svg{width:92px;height:92px;display:block;margin:0 auto}
+.pwr:active{transform:scale(.96)}
+.pwrw b{display:block;margin-top:34px;font-family:var(--fh);font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;line-height:1.05}
+.pwrw span{display:block;margin-top:4px;font-size:15px;color:var(--mut)}
 .cta.ok{background:var(--grn);color:#04140a}
 .btn{display:block;width:100%;margin-top:12px;padding:15px 16px;background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--txt);font:600 15px var(--fb);text-align:center;cursor:pointer}
 .btn:active{background:var(--panel)}
@@ -54,15 +60,15 @@ h1,h2,h3{font-family:var(--fh);text-transform:uppercase;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chips button{border:1px solid var(--line);background:var(--panel);color:var(--mut);padding:9px 12px;border-radius:3px;font:600 14px var(--fb);cursor:pointer}
 .chips button.on{border-color:var(--yel);color:var(--yel)}
-textarea,select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;background:#0b0c0e;color:var(--txt);border:1px solid var(--line);border-radius:4px;font:16px var(--fb)}
+textarea,select,input[type=text],input[type=datetime-local]{width:100%;padding:13px;background:#0b0c0e;color:var(--txt);border:1px solid var(--line);border-radius:14px;font:16px var(--fb)}
 textarea{margin-top:12px;resize:none;height:74px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;margin-top:16px}
 .panel h3{font-size:19px;font-weight:700;letter-spacing:.8px;margin-bottom:10px}
 .cm{padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
 .cm:first-of-type{border-top:0}.cm small{display:block;color:var(--mut);font-size:12px;margin-bottom:3px}
-.seg{display:flex;margin-top:14px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.seg button{flex:1;border:0;border-right:1px solid var(--line);background:transparent;color:var(--mut);padding:11px 4px;font:600 14px var(--fb);cursor:pointer}
-.seg button:last-child{border-right:0}.seg button.on{background:var(--yel);color:#111}
+.seg{display:flex;gap:6px;margin-top:14px;padding:4px;border:1px solid var(--line);border-radius:999px;overflow-x:auto}
+.seg button{flex:1;border:0;border-radius:999px;background:transparent;color:var(--mut);padding:10px 12px;font:600 12.5px var(--fb);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.seg button.on{background:var(--yel);color:#111}
 .tog{display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-size:14px;color:var(--mut);line-height:1.35}
 .tog input{accent-color:var(--yel);width:18px;height:18px;margin-top:1px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border:1px solid var(--line);border-radius:4px}
@@ -81,6 +87,8 @@ td{padding:10px 4px;border-top:1px solid var(--line)}td.n{text-align:right;font-
 .empty{color:var(--mut);font-size:15px;padding:10px 0}
 #map{height:340px;border:1px solid var(--line);border-radius:4px;margin-top:14px;background:#0b0c0e}
 .leaflet-container{font-family:var(--fb)}
+.dk{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)}
+.leaflet-control-layers{background:#17191c;color:#eee;border:1px solid #2a2d31;border-radius:12px;font:600 12.5px var(--fb);box-shadow:none}.leaflet-control-layers label{margin:3px 0}
 .dark-dot{background:var(--red);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 6px #e5483b55}
 .lg{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .inst{margin-top:16px;border:1px solid var(--yel);border-radius:4px;padding:14px 16px;font-size:14px;line-height:1.5;display:none}.inst b{font-family:var(--fh);font-size:19px;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:4px}.inst .btn{margin-top:10px;background:var(--yel);color:#111;border:0}.inst .x{float:right;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:0 4px}
@@ -198,7 +206,7 @@ function renderMap(){
   $('dkpis').innerHTML=`<div class="kpi"><b>${arr.length}</b><span>quartiers sans courant</span></div><div class="kpi"><b>${new Set(arr.map(x=>x.c)).size}</b><span>communes touchées</span></div><div class="kpi"><b>${arr.reduce((a,x)=>a+x.d.size,0)}</b><span>signalements</span></div>`;
   $('darkList').innerHTML=arr.length?arr.map(x=>`<div class="item"><div>${esc(x.q)}, ${esc(x.c)}<small>depuis ${fmtDate(x.s)} · ${fmtDur(Date.now()-new Date(x.s))}</small></div><span class="pill w">${x.d.size} pers.</span></div>`).join(''):'<div class="empty">Aucune coupure en cours signalée</div>';
   if(!window.L||!$('map_s').classList.contains('act')) return;
-  if(!LM){ LM=L.map('map',{zoomControl:true}).setView([0.40,9.50],11); L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(LM); LL=L.layerGroup().addTo(LM);
+  if(!LM){ LM=L.map('map',{zoomControl:true}).setView([0.40,9.50],11); const plan=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18,className:'dk'}).addTo(LM); const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagerie © Esri',maxZoom:18}); L.control.layers({'Plan':plan,'Satellite':sat},null,{position:'topright',collapsed:false}).addTo(LM); LL=L.layerGroup().addTo(LM);
     L.geoJSON(DEPTS,{style:f=>({color:f.properties.n==='Libreville'?'#ffd100':'#6b6f76',weight:f.properties.n==='Libreville'?2:1,fillColor:f.properties.n==='Libreville'?'#ffd100':'#6b6f76',fillOpacity:.07,dashArray:f.properties.n==='Libreville'?null:'4 4'}),onEachFeature:(f,l)=>l.bindTooltip(({'Libreville':'Libreville et Akanda','Komo-Mondah':'Owendo et Ntoum'})[f.properties.n]||f.properties.n,{sticky:true})}).addTo(LM); }
   setTimeout(()=>LM.invalidateSize(),50);
   LL.clearLayers();
@@ -315,7 +323,7 @@ function renderHome(){
   const live=rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier&&!r.ended_at&&Date.now()-new Date(r.started_at)<48*36e5);
   const devs=new Set(live.map(r=>r.device_hash)).size;
   if(!current){
-    box.innerHTML='<button class="cta" onclick="bigTap()"><b>Signaler une coupure</b><span>Le courant vient de couper chez moi</span></button>';
+    box.innerHTML='<div class="pwrw"><button class="pwr" onclick="bigTap()" aria-label="Signaler une coupure"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22.8 20.9A16 16 0 1 0 41.2 20.9" fill="none" stroke="#0f1113" stroke-width="5.2" stroke-linecap="round"/><path d="M32 9V19M32 27V35" stroke="#0f1113" stroke-width="5.2" stroke-linecap="round"/></svg></button><b>Signaler une coupure</b><span>Touche le bouton quand le courant coupe chez toi</span></div>';
   }else{
     const same = devs>1 ? '<b>'+devs+' personnes</b> signalent cette coupure dans ta zone.' : 'Tu es le premier à la signaler dans ta zone.';
     box.innerHTML=`<div class="alert"><span class="tag">Coupure en cours</span><h2>${esc(current.quartier)}</h2><div class="since">Depuis ${fmtDate(current.started_at)} · <b id="tm">${fmtDur(Date.now()-new Date(current.started_at))}</b></div><div class="same">${same}</div></div>
@@ -377,7 +385,7 @@ function exportMine(){ if(!mine.length) return flash("Tu n'as encore rien décla
 
 /* ---------- fenêtres ---------- */
 function openPlace(){
-  $('selCom').innerHTML=Object.keys(ZONES).map(c=>`<option>${c}</option>`).join(''); if(place)$('selCom').value=place.commune; fillQ();
+  $('selCom').innerHTML=Object.keys(ZONES).map(c=>`<option value="${c}">${c.toUpperCase()}</option>`).join(''); if(place)$('selCom').value=place.commune; fillQ();
   if(place){const q=$('selQ'); const has=[...q.options].some(o=>o.value===place.quartier); if(has)q.value=place.quartier; else {q.value='__o'; $('other').value=place.quartier; toggleOther();}}
   $('sPlace').classList.add('show');
 }
