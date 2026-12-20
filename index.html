@@ -91,6 +91,24 @@ td{padding:10px 4px;border-top:1px solid var(--line)}td.n{text-align:right;font-
 .leaflet-container{font-family:var(--fb)}
 .dk{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)}
 .leaflet-control-layers{background:#17191c;color:#eee;border:1px solid #2a2d31;border-radius:12px;font:600 12.5px var(--fb);box-shadow:none}.leaflet-control-layers label{margin:3px 0}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,209,0,.35),0 0 0 10px rgba(255,209,0,.13),0 0 0 24px rgba(255,209,0,.06)}100%{box-shadow:0 0 0 22px rgba(255,209,0,0),0 0 0 36px rgba(255,209,0,0),0 0 0 48px rgba(255,209,0,0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.anim section.act{animation:up .35s ease both}
+.pwr{animation:ring 2.4s ease-out infinite}
+.pwrw b,.pwrw span{animation:up .5s .1s ease both}
+.sheet.show{animation:fade .2s ease both}.sheet.show>div{animation:pop .3s cubic-bezier(.2,.8,.2,1) both}
+.alert .tag{animation:blink 1.6s ease-in-out infinite}
+body.anim .panel,body.anim .item,body.anim .kpi,body.anim .bar,body.anim .cm{animation:up .4s ease both}
+body.anim .item:nth-child(2),body.anim .bar:nth-child(2){animation-delay:.05s}body.anim .item:nth-child(3),body.anim .bar:nth-child(3){animation-delay:.1s}body.anim .item:nth-child(4),body.anim .bar:nth-child(4){animation-delay:.15s}body.anim .item:nth-child(n+5),body.anim .bar:nth-child(n+5){animation-delay:.2s}
+.bar .b i{transform-origin:left}body.anim .bar .b i{animation:grow .7s .15s cubic-bezier(.2,.8,.2,1) both}
+body.anim .kpi:nth-child(2){animation-delay:.06s}body.anim .kpi:nth-child(3){animation-delay:.12s}
+nav button{transition:color .2s}nav button:active{transform:scale(.94)}
+.btn,.cta,.seg button{transition:transform .12s,background .2s}.btn:active,.seg button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .dark-dot{background:var(--red);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 6px #e5483b55}
 .lg{display:flex;gap:16px;margin-top:10px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .inst{margin-top:16px;border:1px solid var(--yel);border-radius:4px;padding:14px 16px;font-size:14px;line-height:1.5;display:none}.inst b{font-family:var(--fh);font-size:19px;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:4px}.inst .btn{margin-top:10px;background:var(--yel);color:#111;border:0}.inst .x{float:right;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:0 4px}
@@ -441,6 +459,8 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;showIn
 window.addEventListener('appinstalled',()=>{$('inst').style.display='none';flash('Application installée','ok')});
 if(isiOS) setTimeout(showInst,1500);
 /* ---------- démarrage ---------- */
+function pulseAnim(){document.body.classList.add('anim');setTimeout(()=>document.body.classList.remove('anim'),1000)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',pulseAnim)); pulseAnim();
 segs(); renderAll(); refresh();
 if(!place) setTimeout(openPlace,400);
 window.addEventListener('online',refresh);
