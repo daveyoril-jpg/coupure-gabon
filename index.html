@@ -91,6 +91,9 @@ td{padding:10px 4px;border-top:1px solid var(--line)}td.n{text-align:right;font-
 .leaflet-container{font-family:var(--fb)}
 .dk{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)}
 .leaflet-control-layers{background:#17191c;color:#eee;border:1px solid #2a2d31;border-radius:12px;font:600 12.5px var(--fb);box-shadow:none}.leaflet-control-layers label{margin:3px 0}
+#stats.vc .vb{display:none}#stats:not(.vc) .vch{display:none}
+.ch svg{width:100%;height:auto;display:block}.ch text{fill:#9aa0a8;font:11px var(--fb)}.ch .v{fill:#eee;font-weight:600}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes pop{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -153,10 +156,15 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
     <div class="seg" id="segCom"></div>
     <label class="tog"><input type="checkbox" id="onlyOk" onchange="renderStats()"> Afficher seulement les coupures confirmées par au moins 3 personnes</label>
     <div class="kpis" id="kpis"></div>
-    <div class="panel"><h3>Par quartier</h3><div id="bars"></div></div>
-    <div class="panel"><h3>Causes</h3><div id="causesBars"></div></div>
+    <div class="seg" id="segView"></div>
+    <div class="panel vb"><h3>Par quartier</h3><div id="bars"></div></div>
+    <div class="panel vb"><h3>Causes</h3><div id="causesBars"></div></div>
+    <div class="panel vch"><h3>Coupures par mois</h3><div id="chM"></div></div>
+    <div class="panel vch"><h3>Heures sans courant par quartier</h3><div id="chQ"></div></div>
+    <div class="panel vch"><h3>Répartition des causes</h3><div id="chC"></div></div>
     <div class="panel"><h3>Comparaison avec l'an dernier</h3><div id="cmp"></div></div>
     <div class="panel"><h3>Données manquantes</h3><div id="gaps"></div></div>
+    <button class="btn" onclick="exportXlsx(rows,'coupures-gabon')">Exporter toutes les données (Excel)</button>
     <button class="btn" onclick="exportCsv(rows,'coupures-gabon')">Exporter toutes les données (CSV)</button>
     <p class="note">Une coupure est « confirmée » quand au moins 3 appareils différents la signalent dans le même quartier sur la même période. Les données sont ouvertes, chacun peut les vérifier.</p>
   </section>
@@ -172,6 +180,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
   <section id="mine">
     <div class="kpis" id="mkpis"></div>
     <div class="panel"><h3>Mes déclarations</h3><div id="mlist"></div></div>
+    <button class="btn" onclick="exportMine('xlsx')">Exporter mes coupures (Excel)</button>
     <button class="btn" onclick="exportMine()">Exporter mes coupures (CSV)</button>
   </section>
 
@@ -365,6 +374,7 @@ function renderStats(){
   const cl=clusters(scope).filter(c=>c.s>=since&&(!ok||c.ok));
   const tot=cl.reduce((a,c)=>a+(c.e-c.s),0), avg=cl.length?tot/cl.length:0;
   $('kpis').innerHTML=`<div class="kpi"><b>${cl.length}</b><span>coupures</span></div><div class="kpi"><b>${fmtH(tot)}</b><span>heures sans courant</span></div><div class="kpi"><b>${cl.length?fmtDur(avg).replace(' min','').replace(' h ','h'):'-'}</b><span>durée moyenne</span></div>`;
+  renderCharts(cl,scope,ok);
   const g={}; cl.forEach(c=>{const k=c.quartier+' · '+c.commune; g[k]=g[k]||{n:0,ms:0}; g[k].n++; g[k].ms+=c.e-c.s});
   const arr=Object.entries(g).sort((a,b)=>b[1].ms-a[1].ms).slice(0,12), max=arr.length?arr[0][1].ms:1;
   $('bars').innerHTML = arr.length? arr.map(([k,v])=>`<div class="bar"><div class="t"><b>${esc(k)}</b><span>${v.n} coupure${v.n>1?'s':''} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${Math.max(3,v.ms/max*100)}%"></i></div></div>`).join('') : '<div class="empty">Pas encore de données sur cette période</div>';
@@ -397,12 +407,73 @@ function segs(){
   $('segPer').innerHTML=[[7,'7 jours'],[30,'30 jours'],[365,'12 mois']].map(([d,l])=>`<button class="${per===d?'on':''}" onclick="per=${d};segs();renderStats()">${l}</button>`).join('');
   $('segCom').innerHTML=['Toutes',...Object.keys(ZONES)].map(c=>`<button class="${comF===c?'on':''}" onclick="comF='${c}';segs();renderStats()">${c}</button>`).join('');
 }
+
+let view='bars';
+const CCOL={inconnue:'#6b6f76',programmee:'#ffd100',delestage:'#e5883b',panne:'#e5483b'};
+function colChart(items,fmt){
+  const W=340,H=190,pb=44,pt=22,n=items.length,bw=Math.min(34,(W-20)/n-6),max=Math.max(1e-9,...items.map(i=>i.v));
+  let g='<line x1="8" y1="'+(H-pb)+'" x2="'+(W-8)+'" y2="'+(H-pb)+'" stroke="#2a2d31"/>';
+  items.forEach((it,k)=>{const x=10+(W-20)/n*(k+.5),h=it.v/max*(H-pb-pt),y=H-pb-h;
+    g+='<rect x="'+(x-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+Math.max(h,it.v?2:0)+'" rx="4" fill="#ffd100"><animate attributeName="height" from="0" to="'+Math.max(h,it.v?2:0)+'" dur=".6s" fill="freeze"/><animate attributeName="y" from="'+(H-pb)+'" to="'+y+'" dur=".6s" fill="freeze"/></rect>';
+    if(it.v) g+='<text class="v" x="'+x+'" y="'+(y-5)+'" text-anchor="middle">'+fmt(it.v)+'</text>';
+    g+='<text x="'+x+'" y="'+(H-pb+14)+'" text-anchor="'+(n>6?'end':'middle')+'"'+(n>6?' transform="rotate(-35 '+x+' '+(H-pb+14)+')"':'')+'>'+esc(it.l)+'</text>';});
+  return '<div class="ch"><svg viewBox="0 0 '+W+' '+H+'" role="img">'+g+'</svg></div>';
+}
+function donut(items){
+  const tot=items.reduce((a,i)=>a+i.v,0); if(!tot) return '<div class="empty">Pas encore de données</div>';
+  const R=62,C=2*Math.PI*R; let off=0,g='';
+  items.filter(i=>i.v).forEach(i=>{const len=i.v/tot*C; g+='<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="'+i.c+'" stroke-width="26" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 90 90)"/>'; off+=len;});
+  g+='<text class="v" x="90" y="88" text-anchor="middle" style="font-size:26px;font-family:var(--fh)">'+tot+'</text><text x="90" y="106" text-anchor="middle">coupures</text>';
+  return '<div class="ch" style="max-width:190px;margin:0 auto"><svg viewBox="0 0 180 180" role="img">'+g+'</svg></div><div class="lg">'+items.map(i=>'<span><i style="background:'+i.c+'"></i>'+esc(i.l)+' · '+i.v+'</span>').join('')+'</div>';
+}
+function renderCharts(cl,scope,ok){
+  const MN=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'], now=new Date(), ms=[];
+  for(let k=11;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1); ms.push({y:d.getFullYear(),m:d.getMonth(),l:MN[d.getMonth()],v:0});}
+  clusters(scope).filter(c=>!ok||c.ok).forEach(c=>{const d=new Date(c.s),m=ms.find(x=>x.y===d.getFullYear()&&x.m===d.getMonth()); if(m)m.v++;});
+  $('chM').innerHTML=ms.some(m=>m.v)?colChart(ms,v=>v):'<div class="empty">Pas encore de données</div>';
+  const g={}; cl.forEach(c=>{g[c.quartier]=(g[c.quartier]||0)+(c.e-c.s)});
+  const top=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([l,v])=>({l:l.length>10?l.slice(0,9)+'.':l,v:Math.round(v/36e5*10)/10}));
+  $('chQ').innerHTML=top.length?colChart(top,v=>v+' h'):'<div class="empty">Pas encore de données</div>';
+  const cg={}; cl.forEach(c=>{cg[c.cause]=(cg[c.cause]||0)+1});
+  $('chC').innerHTML=donut(Object.entries(CAUSES).map(([k,l])=>({l,v:cg[k]||0,c:CCOL[k]||'#6b6f76'})));
+}
+function setView(v){view=v;$('stats').classList.toggle('vc',v==='chart');segView()}
+function segView(){ $('segView').innerHTML=[['bars','Barres'],['chart','Diagrammes']].map(([k,l])=>`<button class="${view===k?'on':''}" onclick="setView('${k}')">${l}</button>`).join(''); }
+function xlsxBlob(rowsArr){
+  const te=new TextEncoder(), X=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col=i=>String.fromCharCode(65+i);
+  const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="2" width="18" customWidth="1"/><col min="3" max="4" width="19" customWidth="1"/><col min="5" max="6" width="14" customWidth="1"/><col min="7" max="7" width="50" customWidth="1"/></cols><sheetData>'+rowsArr.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>typeof v==='number'?'<c r="'+col(j)+(i+1)+'"><v>'+v+'</v></c>':'<c r="'+col(j)+(i+1)+'" t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>';
+  const files={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+   '_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+   'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Coupures" sheetId="1" r:id="rId1"/></sheets></workbook>',
+   'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+   'xl/worksheets/sheet1.xml':sheet};
+  const T=new Uint32Array(256); for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const parts=[],cen=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  for(const [name,txt] of Object.entries(files)){
+    const nb=te.encode(name),d=te.encode(txt),c=crc(d);
+    const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),0,0,...nb]);
+    parts.push(lh,d);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off),...nb]));
+    off+=lh.length+d.length;
+  }
+  const cs=cen.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(cen.length),...u16(cen.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function exportXlsx(list,name){
+  const f=x=>x?new Date(x).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'';
+  const data=[['Commune','Quartier','Début','Fin','Durée (h)','Cause','Commentaire'],...list.map(r=>[r.commune,r.quartier,f(r.started_at),f(r.ended_at),r.ended_at?Math.round((new Date(r.ended_at)-new Date(r.started_at))/36e5*10)/10:'',CAUSES[r.cause]||'',r.comment||''])];
+  const a=document.createElement('a'); a.href=URL.createObjectURL(xlsxBlob(data)); a.download=name+'.xlsx'; a.click();
+}
 function exportCsv(list,name){
   const q=v=>{let t=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'};
   const body=list.map(r=>[r.commune,r.quartier,r.started_at,r.ended_at||'',r.cause||'',r.comment||''].map(q).join(',')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeffcommune,quartier,debut,fin,cause,commentaire\n'+body],{type:'text/csv;charset=utf-8'})); a.download=name+'.csv'; a.click();
 }
-function exportMine(){ if(!mine.length) return flash("Tu n'as encore rien déclaré",'info'); exportCsv(mine,'mes-coupures'); }
+function exportMine(f){ if(!mine.length) return flash("Tu n'as encore rien déclaré",'info'); (f==='xlsx'?exportXlsx:exportCsv)(mine,'mes-coupures'); }
 
 /* ---------- fenêtres ---------- */
 function openPlace(){
@@ -459,6 +530,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;showIn
 window.addEventListener('appinstalled',()=>{$('inst').style.display='none';flash('Application installée','ok')});
 if(isiOS) setTimeout(showInst,1500);
 /* ---------- démarrage ---------- */
+segView();
 function pulseAnim(){document.body.classList.add('anim');setTimeout(()=>document.body.classList.remove('anim'),1000)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',pulseAnim)); pulseAnim();
 segs(); renderAll(); refresh();
