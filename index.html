@@ -167,6 +167,7 @@ label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;font-weigh
     <div class="panel vch"><h3>Coupures par mois</h3><div id="chM"></div></div>
     <div class="panel vch"><h3>Heures sans courant par quartier</h3><div id="chQ"></div></div>
     <div class="panel vch"><h3>Répartition des causes</h3><div id="chC"></div></div>
+    <div class="panel"><h3>Participation par commune</h3><div id="part"></div></div>
     <div class="panel"><h3>Comparaison avec l'an dernier</h3><div id="cmp"></div></div>
     <div class="panel"><h3>Données manquantes</h3><div id="gaps"></div></div>
     <button class="btn" onclick="exportXlsx(rows,'coupures-gabon')">Exporter toutes les données (Excel)</button>
@@ -459,6 +460,9 @@ function renderStats(){
   const cg={}; cl.forEach(c=>{cg[c.cause]=cg[c.cause]||{n:0,ms:0};cg[c.cause].n++;cg[c.cause].ms+=c.e-c.s});
   const cmax=Math.max(1,...Object.values(cg).map(v=>v.ms));
   $('causesBars').innerHTML=cl.length?Object.entries(CAUSES).map(([k,l])=>{const v=cg[k]||{n:0,ms:0};return `<div class="bar"><div class="t"><b>${l}</b><span>${v.n} · ${fmtH(v.ms)} h</span></div><div class="b"><i style="width:${v.ms?Math.max(3,v.ms/cmax*100):0}%"></i></div></div>`}).join('')+'<p class="note">Cause indiquée par les déclarants. Elle reste « inconnue » tant que personne ne la précise.</p>':'<div class="empty">Pas encore de données</div>';
+  const pr=rows.filter(r=>new Date(r.started_at)>=since), pc={}; pr.forEach(r=>{const o=pc[r.commune]=pc[r.commune]||{d:new Set(),n:0}; o.d.add(r.device_hash); o.n++;});
+  const pl=Object.entries(pc).sort((a,b)=>b[1].d.size-a[1].d.size), pmax=pl.length?pl[0][1].d.size:1;
+  $('part').innerHTML=pl.length?pl.map(([c,o])=>`<div class="bar"><div class="t"><b>${esc(c)}</b><span>${o.d.size} personne${o.d.size>1?'s':''} · ${o.n} déclaration${o.n>1?'s':''} · ${o.d.size>=3?'chiffres solides':'encore peu de données'}</span></div><div class="b"><i style="width:${Math.max(3,o.d.size/pmax*100)}%"></i></div></div>`).join('')+'<p class="note">Nombre de personnes différentes (appareils) qui ont signalé sur la période. Les communes avec moins de 3 personnes ne permettent pas de confirmer une coupure.</p>':'<div class="empty">Pas encore de participation</div>';
   const seen=new Set(rows.filter(r=>new Date(r.started_at)>=since).map(r=>r.commune+'|'+r.quartier));
   let miss=[]; Object.entries(ZONES).forEach(([c,qs])=>{if(comF==='Toutes'||comF===c)qs.forEach(q=>{if(!seen.has(c+'|'+q))miss.push(esc(q)+' ('+c+')')})});
   const mt=miss.length; if(mt>40) miss=miss.slice(0,40).concat(['et '+(mt-40)+' autres']); $('gaps').innerHTML=miss.length?'<p class="note" style="margin:0 0 10px">Aucune déclaration sur la période. Absence de données ne veut pas dire absence de coupure.</p><div style="font-size:14px;line-height:1.7">'+miss.join(' · ')+'</div>':'<div class="empty">Tous les quartiers listés ont des données</div>';
