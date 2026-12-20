@@ -71,7 +71,7 @@ textarea{margin-top:12px;resize:none;height:74px}
 .seg{display:flex;gap:6px;margin-top:14px;padding:4px;border:1px solid var(--line);border-radius:999px;overflow-x:auto}
 .seg button{flex:1;border:0;border-radius:999px;background:transparent;color:var(--mut);padding:10px 12px;font:600 12.5px var(--fb);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;cursor:pointer}
 #segCom button{flex:0 0 auto}
-.mth{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;align-items:center}.mth .em{font-size:44px;line-height:1;transition:transform .3s}.mth .mt{border-left:1px solid var(--line);padding-left:12px}.mth .mt b{display:block;font:700 34px var(--fh);line-height:1}.mth .mt span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}body.anim .mth .mt b,body.anim .mth .em{animation:pop .5s}
+.mth{text-align:center}.mth .em{font-size:46px;line-height:1;margin:2px 0 4px}.mth .big{font:700 76px var(--fh);line-height:1;color:var(--yel)}.mth .lab{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-top:4px}.mth .sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}.mth .sub b{color:var(--fg,#fff);font-size:18px}body.anim .mth .big,body.anim .mth .em{animation:pop .5s}
 .seg button.on{background:var(--yel);color:#111}
 .tog{display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-size:14px;color:var(--mut);line-height:1.35}
 .tog input{accent-color:var(--yel);width:18px;height:18px;margin-top:1px}
@@ -450,8 +450,8 @@ function renderHome(){
   const cms=rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier&&r.comment&&Date.now()-new Date(r.started_at)<7*864e5).sort((a,b)=>new Date(b.started_at)-new Date(a.started_at)).slice(0,5);
   const _d=new Date(), ms=new Date(_d.getFullYear(),_d.getMonth(),1).getTime(), ys=new Date(_d.getFullYear(),0,1).getTime();
   const qa=clusters(rows.filter(r=>r.commune===place.commune&&r.quartier===place.quartier)), nq=qa.filter(c=>c.s>=ms).length, ny=qa.filter(c=>c.s>=ys).length, nc=clusters(rows.filter(r=>r.commune===place.commune)).filter(c=>c.s>=ms).length;
-  const em=nq===0?'🙂':nq<=2?'😐':nq<=5?'😟':'😡';
-  $('around').innerHTML='<div class="panel"><h3>Ce mois-ci</h3><div class="mth"><div class="em">'+em+'</div><div class="mt"><b>'+nq+'</b><span>coupure'+(nq>1?'s':'')+' ici</span></div><div class="mt"><b>'+nc+'</b><span>dans la commune</span></div></div><div class="mut" style="margin-top:10px;font-size:13px">'+ny+' coupure'+(ny>1?'s':'')+' dans ton quartier depuis janvier</div></div>'+
+  const em=nq===0?'☀️':nq<=2?'🌤️':nq<=5?'☁️':'⛈️';
+  $('around').innerHTML='<div class="panel mth"><h3>Ce mois-ci dans ton quartier</h3><div class="em">'+em+'</div><div class="big">'+nq+'</div><div class="lab">coupure'+(nq>1?'s':'')+' ce mois</div><div class="sub"><b>'+nc+'</b> dans la commune · <b>'+ny+'</b> dans ton quartier depuis janvier</div></div>'+
     '<div class="panel"><h3>Dans ton quartier</h3>'+
     (devs?'<div style="font-size:16px"><b>'+devs+'</b> personne'+(devs>1?'s':'')+' signale'+(devs>1?'nt':'')+' une coupure en cours</div>':'<div class="mut">Aucune coupure en cours signalée</div>')+
     (cms.length?'<div style="margin-top:12px">'+cms.map(r=>`<div class="cm"><small>${fmtDate(r.started_at)} · ${CAUSES[r.cause]||CAUSES.inconnue}</small>${esc(r.comment)}</div>`).join('')+'</div>':'')+'</div>';
